@@ -1,4 +1,4 @@
 #!/bin/sh
 
 cd $WORKPATH
-cloc engine/src py_script/src shaders/
+cloc engine/src assets/shaders

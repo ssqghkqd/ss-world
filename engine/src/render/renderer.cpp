@@ -4,43 +4,47 @@
 // Copyright (C) 2025-2026 ss
 //
 
-#include "render/renderer.hpp"
+#include "defs/cfg/basic.hpp"
+#include "defs/cfg/render.hpp"
 #include "defs/error.hpp"
-#include "defs/render/platform_data.hpp"
+#include "defs/render/shape.hpp"
+#include "render/renderer.hpp"
+#include "utils/file_utils.hpp"
 
 #include <bgfx/bgfx.h>
 
+namespace ss
+{
+
+eperr<bgfx::ProgramHandle> load_program(const defs::cfg::Render& cfg)
+{
+    const auto vs = TRY(utils::file_utils::read_file_to_bytes(cfg.vs_path));
+
+    const auto fs = TRY(utils::file_utils::read_file_to_bytes(cfg.fs_path));
+
+    const bgfx::Memory* vc_mem = bgfx::copy(vs.data(), vs.size());
+    const bgfx::Memory* fc_mem = bgfx::copy(fs.data(), fs.size());
+
+    bgfx::ShaderHandle vsh = bgfx::createShader(vc_mem);
+    bgfx::ShaderHandle fsh = bgfx::createShader(fc_mem);
+
+    return bgfx::createProgram(vsh, fsh, true); // true 表示 destroy shader handles
+}
+
+} // namespace ss
+
 namespace ss::render
 {
-struct PosColorVertex
-{
-    // 顶点坐标
-    f32 x_{};
-    f32 y_{};
-    f32 z_{};
-    // 纹理坐标
-    i16 u_{};
-    i16 v_{};
-    // 顶点描述对象
-    static bgfx::VertexLayout vert_layout_;
 
-    static void init()
-    {
-        // 这句话的意思是位置数据里面，前三个 Float 类型是作为顶点坐标，后两个 Int16
-        // 类的值作为纹理的坐标
-        vert_layout_.begin()
-            .add(bgfx::Attrib::Position, 3, bgfx::AttribType::Float)
-            .add(bgfx::Attrib::TexCoord0, 2, bgfx::AttribType::Int16, true)
-            .end();
-    };
-};
-using defs::render::PlatformData;
-using defs::render::WindowType;
+using defs::cfg::render::WindowType;
 
-eperr<void> Renderer::init(u32 width, u32 height, const PlatformData& pd)
+eperr<void> Renderer::init(const defs::cfg::Render& cfg)
 {
-    width_ = width;
-    height_ = height;
+    cfg_ = cfg;
+
+    const auto& pd = cfg_.pd;
+    const auto& width_ = cfg_.width;
+    const auto& height_ = cfg_.height;
 
     bgfx::PlatformData bpd{};
     switch (pd.type)
@@ -74,13 +78,30 @@ eperr<void> Renderer::init(u32 width, u32 height, const PlatformData& pd)
     init.platformData = bpd;
     bgfx::init(init);
 
+    // -----
+    vert_lt_.init();
+
+    vbh_ = bgfx::createVertexBuffer(
+        bgfx::makeRef(defs::render::rect_verts.data(), sizeof(defs::render::rect_verts)),
+        vert_lt_.vert_layout
+    );
+
+    program_ = TRY(load_program(cfg));
     return {};
 }
 
 void Renderer::render()
 {
-    bgfx::setViewClear(0, BGFX_CLEAR_COLOR | BGFX_CLEAR_DEPTH, 0x78A7FFFF, 1.0f, 0);
+    const auto& width_ = cfg_.width;
+    const auto& height_ = cfg_.height;
+    const auto& bg = cfg_.bg_color;
+
+    bgfx::setViewClear(0, BGFX_CLEAR_COLOR | BGFX_CLEAR_DEPTH, bg, 1.0f, 0);
     bgfx::setViewRect(0, 0, 0, width_, height_);
+
+    bgfx::setVertexBuffer(0, vbh_);
+    bgfx::submit(0, program_);
+
     bgfx::touch(0);
 }
 

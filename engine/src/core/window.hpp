@@ -8,9 +8,9 @@
 
 #include <SDL3/SDL_video.h>
 
+#include "defs/cfg/render.hpp"
 #include "defs/error.hpp"
 #include "defs/input/key_code.hpp"
-#include "defs/render/platform_data.hpp"
 #include "defs/type.hpp"
 
 namespace ss::core
@@ -39,7 +39,7 @@ class Window
 
     void poll_events();
 
-    [[nodiscard]] eperr<ss::defs::render::PlatformData> get_platform_window_data() const;
+    [[nodiscard]] eperr<defs::cfg::render::PlatformData> get_platform_window_data() const;
 
   private:
     void broadcast_input() const;

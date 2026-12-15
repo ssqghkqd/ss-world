@@ -11,7 +11,7 @@
 #define SPDLOG_ACTIVE_LEVEL SPDLOG_LEVEL_INFO
 #endif
 
-#include "log.hpp"
+#include "utils/log/log.hpp"
 
 #define LG_TRACE(...) SPDLOG_LOGGER_TRACE(ss::log::get_logger(), __VA_ARGS__)
 #define LG_DEBUG(...) SPDLOG_LOGGER_DEBUG(ss::log::get_logger(), __VA_ARGS__)

@@ -6,18 +6,24 @@
 
 #pragma once
 
-#include "defs/error.hpp"
-#include "defs/type.hpp"
+#include <bgfx/bgfx.h>
 
-#include "defs/render/platform_data.hpp"
+#include "defs/cfg/render.hpp"
+#include "defs/error.hpp"
+#include "defs/render/vertex.hpp"
+#include "defs/type.hpp"
 
 namespace ss::render
 {
 class Renderer
 {
   private:
-    u32 width_{};
-    u32 height_{};
+    defs::cfg::Render cfg_{};
+
+    bgfx::VertexBufferHandle vbh_{};
+    bgfx::ProgramHandle program_{};
+
+    defs::render::VertexLayout vert_lt_{};
 
   public:
     Renderer() = default;
@@ -27,7 +33,7 @@ class Renderer
     Renderer(Renderer&&) = delete;
     Renderer& operator=(Renderer&&) = delete;
 
-    eperr<void> init(u32 width, u32 height, const defs::render::PlatformData& pd);
+    eperr<void> init(const defs::cfg::Render& cfg);
 
     void render();
     void frame();

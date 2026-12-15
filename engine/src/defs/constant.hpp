@@ -30,5 +30,6 @@ constexpr u32 GiB = 1024 * MiB;
 namespace reference
 {
 constexpr cstr cfg_basic_path = "config/basic.yaml";
-}
+constexpr cstr cfg_render_path = "config/render.yaml";
+} // namespace reference
 } // namespace ss::defs

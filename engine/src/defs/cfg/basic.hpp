@@ -11,8 +11,10 @@ namespace ss::defs::cfg
 struct Basic
 {
     std::string game_name{};
-    std::string engine_name{};
     u32 window_width{};
     u32 window_height{};
+
+
+
 };
 } // namespace ss::defs::cfg

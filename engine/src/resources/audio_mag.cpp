@@ -6,6 +6,7 @@
 
 #include "audio_mag.hpp"
 
+#include "defs/error.hpp"
 #include "defs/func.hpp"
 #include "utils/log/log_marco.hpp"
 
@@ -22,37 +23,35 @@ AudioMag::~AudioMag()
     ma_engine_uninit(&engine_);
 }
 
-operr AudioMag::init()
+eperr<void> AudioMag::init()
 {
     const ma_result result = ma_engine_init(nullptr, &engine_);
     if (result != MA_SUCCESS)
     {
         const auto e = "音频引擎加载失败";
-        SSLOG_CRI(e);
-        MAKE_OPERR(e);
+        LG_CRI(e);
+        RET_ERR(e);
     }
-    return OKERR;
+    return {};
 }
 
-operr AudioMag::load_music(csvi<defs::resource::Resource> res)
+eperr<void> AudioMag::load_music(csvi<defs::resource::Resource> res)
 {
     auto& name = res.name;
     auto& path = res.path;
     if (music_paths_.contains(name))
     {
         SSLOG_WARN("音乐已经加载: {}", name);
-        return OKERR;
+        return {};
     }
 
     music_paths_[name] = path;
-    SSLOG_INFO("存储音乐{}->{}", name, path.string());
-    return OKERR;
+    LG_INFO("存储音乐{}->{}", name, path.string());
+    return {};
 }
 
 // 播放音乐（单实例）
-void AudioMag::play_music(
-    const std::string& name, float volume, bool loop
-) noexcept // 但会造成崩溃
+void AudioMag::play_music(const std::string& name, float volume, bool loop) noexcept // 但会造成崩溃
 {
     assert(music_paths_.contains(name) && "音乐未加载！");
 
@@ -71,12 +70,9 @@ void AudioMag::play_music(
     if (result != MA_SUCCESS)
     {
         {
-            const auto e = std::format(
-                "音乐播放失败 名称{}，原因:{}",
-                name,
-                ma_result_description(result)
-            );
-            SSLOG_ERROR(e);
+            const auto e
+                = std::format("音乐播放失败 名称{}，原因:{}", name, ma_result_description(result));
+            LG_ERROR(e);
             assert(0);
             return;
         }
@@ -94,42 +90,33 @@ void AudioMag::play_music(
  * 一些踩坑实录：ma没有提供什么一次加载直接播放什么的
  * 搞了半天最后看到了原来是这样实现的
  */
-operr AudioMag::load_sound(csvi<defs::resource::Resource> res)
+eperr<void> AudioMag::load_sound(csvi<defs::resource::Resource> res)
 {
     auto& name = res.name;
     auto& path = res.path;
     if (sounds_.contains(name))
     {
-        SSLOG_WARN("音频已经加载，名：{}", name);
-        return OKERR;
+        LG_WARN("音频已经加载，名：{}", name);
+        return {};
     }
 
     const auto template_sound = rc<ma_sound*>(malloc(sizeof(ma_sound)));
     if (template_sound == nullptr)
     {
-        MAKE_OPERR("内存不足");
+        RET_ERR("内存不足");
     }
     const ma_result result = ma_sound_init_from_file(
-        &engine_,
-        path.c_str(),
-        MA_SOUND_FLAG_DECODE,
-        nullptr,
-        nullptr,
-        template_sound
+        &engine_, path.c_str(), MA_SOUND_FLAG_DECODE, nullptr, nullptr, template_sound
     );
 
     if (result != MA_SUCCESS)
     {
         free(template_sound);
-        MAKE_OPERR(
-            std::format(
-                "加载{} ,失败: {}", path.string(), ma_result_description(result)
-            )
-        );
+        RET_ERR(std::format("加载{} ,失败: {}", path.string(), ma_result_description(result)));
     }
 
     sounds_[name] = template_sound; // 存储模板
-    return OKERR;
+    return {};
 }
 
 void AudioMag::play_sound(const std::string& name, const float volume) noexcept
@@ -153,18 +140,16 @@ void AudioMag::play_sound(const std::string& name, const float volume) noexcept
 
     assert(sound != nullptr && "内存不足");
 
-    const ma_result result = ma_sound_init_copy(
-        &engine_, sounds_[name], MA_SOUND_FLAG_DECODE, nullptr, sound
-    );
+    ma_result result
+        = ma_sound_init_copy(&engine_, sounds_[name], MA_SOUND_FLAG_DECODE, nullptr, sound);
 
     if (result != MA_SUCCESS)
     {
         {
             free(sound);
-            const std::string e = std::format(
-                "播放失败 {}: {}", name, ma_result_description(result)
-            );
-            SSLOG_ERROR(e);
+            const std::string e
+                = std::format("播放失败 {}: {}", name, ma_result_description(result));
+            LG_ERROR(e);
             debug::break_point();
             return;
         }
@@ -172,7 +157,18 @@ void AudioMag::play_sound(const std::string& name, const float volume) noexcept
 
     ma_sound_set_volume(sound, volume * sfx_volume_ * master_volume_);
     ma_sound_set_looping(sound, false);
-    ma_sound_start(sound);
+    result = ma_sound_start(sound);
+    if (result != MA_SUCCESS)
+    {
+        {
+            free(sound);
+            const std::string e
+                = std::format("播放失败 {}: {}", name, ma_result_description(result));
+            LG_ERROR(e);
+            debug::break_point();
+            return;
+        }
+    }
     active_sounds_.push_back(sound);
 }
 
@@ -197,20 +193,20 @@ void AudioMag::clean_sound()
     }
 }
 
-operr AudioMag::load_all_audio(
+eperr<void> AudioMag::load_all_audio(
     csvi<std::vector<defs::resource::Resource>> sounds,
     csvi<std::vector<defs::resource::Resource>> musics
 )
 {
     for (const auto& sound : sounds)
     {
-        TRY_OPOP(load_sound(sound), assert(0));
+        TRY(load_sound(sound));
     }
     for (const auto& music : musics)
     {
-        TRY_OPOP(load_sound(music), assert(0));
+        TRY(load_sound(music));
     }
-    return OKERR;
+    return {};
 }
 
 } // namespace ss::res

@@ -12,7 +12,7 @@
 #include "defs/constant.hpp"
 #include "defs/error.hpp"
 #include "defs/func.hpp"
-#include "defs/render/platform_data.hpp"
+#include "defs/cfg/render.hpp"
 #include "defs/type.hpp"
 #include "render/renderer.hpp"
 #include "resources/cfg_mag.hpp"
@@ -50,6 +50,7 @@ eperr<void> load_config(rg& r)
 {
     auto& cfgm = r.ctx().get<res::CfgMag>();
     TRY(cfgm.load_basic(defs::reference::cfg_basic_path));
+    TRY(cfgm.load_render(defs::reference::cfg_render_path));
     return {};
 }
 
@@ -58,11 +59,13 @@ eperr<void> init_renderer(rg& r)
     auto& render = r.ctx().get<render::Renderer>();
     auto& window = r.ctx().get<Window>();
 
-    const auto basic = r.ctx().get<res::CfgMag>().get_basic();
+    auto cfg_render = r.ctx().get<res::CfgMag>().get_render();
 
     const auto pd = TRY(window.get_platform_window_data());
 
-    TRY(render.init(basic.window_width, basic.window_height, pd));
+    cfg_render.pd = pd;
+
+    TRY(render.init(cfg_render));
     return {};
 }
 

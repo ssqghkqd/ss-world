@@ -17,12 +17,12 @@
 #include <SDL3/SDL_video.h>
 #include <entt/fwd.hpp>
 
+#include "defs/cfg/render.hpp"
 #include "defs/error.hpp"
 #include "defs/event/input_state.hpp"
 #include "defs/event/window.hpp"
 #include "defs/func.hpp"
 #include "defs/input/key_code.hpp"
-#include "defs/render/platform_data.hpp"
 
 #include "utils/log/log_marco.hpp"
 
@@ -30,8 +30,8 @@ namespace ss::core
 {
 using ss::defs::ButtonCode;
 
-using ss::defs::render::PlatformData;
-using ss::defs::render::WindowType;
+using ss::defs::cfg::render::PlatformData;
+using ss::defs::cfg::render::WindowType;
 
 Window::Window(rg& r) : r_(r)
 {
@@ -93,7 +93,7 @@ void Window::broadcast_input() const
     i32 numkeys{};
     const auto key_state = SDL_GetKeyboardState(&numkeys);
     static_assert(defs::KeyCount <= SDL_SCANCODE_COUNT, "KeyCount exceeds SDL scancode range");
-    for (u32 i = 0; i < defs::KeyCount; i++)
+    for (u32 i = 0; i < defs::KeyCount; ++i)
     {
         current_state.key_state.set(i, key_state[i]);
         // 都遵循usb hid标准 可以这么搞
