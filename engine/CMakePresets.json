@@ -6,7 +6,7 @@
             "displayName": "Debug",
             "description": "Debug build",
             "generator": "Ninja",
-            "binaryDir": "/tmp/build/ss-rhythm/debug",
+            "binaryDir": "/tmp/build/ss-world/debug",
             "cacheVariables": {
                 "CMAKE_BUILD_TYPE": "Debug"
             }
@@ -16,7 +16,7 @@
             "displayName": "Release",
             "description": "Release build",
             "generator": "Ninja",
-            "binaryDir": "/tmp/build/ss-rhythm/release",
+            "binaryDir": "/tmp/build/ss-world/release",
             "cacheVariables": {
                 "CMAKE_BUILD_TYPE": "Release"
             }
