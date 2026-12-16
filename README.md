@@ -1,7 +1,7 @@
-# ss音乐游戏
+# ss的世界
 
 ## 简介
-原作：プロジェクトセカイ カラフルステージ！ feat. 初音ミク (pjsk)
+致敬作品：Minecraft
 
 ## 许可证说明
 - **代码部分**：GPLv3（详见 [ABOUT_LICENSE.md](licenses/ABOUT_LICENSE.md)）  
