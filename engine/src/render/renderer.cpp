@@ -12,6 +12,8 @@
 #include "utils/file_utils.hpp"
 
 #include <bgfx/bgfx.h>
+#include <bimg/decode.h>
+#include <bx/allocator.h>
 
 namespace ss
 {
@@ -31,6 +33,31 @@ eperr<bgfx::ProgramHandle> load_program(const defs::cfg::Render& cfg)
     return bgfx::createProgram(vsh, fsh, true); // true 表示 destroy shader handles
 }
 
+eperr<bgfx::TextureHandle> load_texture(const std::string& path)
+{
+    const auto tex = TRY(utils::file_utils::read_file_to_bytes(path));
+
+    bx::DefaultAllocator alloc{};
+    const auto* img = bimg::imageParse(&alloc, tex.data(), tex.size());
+    if (!img)
+    {
+        RET_ERR("解析图片错误");
+    }
+
+    const auto* mem = bgfx::copy(img->m_data, img->m_size);
+
+    auto texh = bgfx::createTexture2D(
+        img->m_width,
+        img->m_height,
+        img->m_numMips > 1,
+        img->m_numLayers,
+        sc<bgfx::TextureFormat::Enum>(img->m_format),
+        BGFX_TEXTURE_NONE | BGFX_SAMPLER_NONE,
+        mem
+    );
+    return texh;
+}
+
 } // namespace ss
 
 namespace ss::render
@@ -43,8 +70,8 @@ eperr<void> Renderer::init(const defs::cfg::Render& cfg)
     cfg_ = cfg;
 
     const auto& pd = cfg_.pd;
-    const auto& width_ = cfg_.width;
-    const auto& height_ = cfg_.height;
+    const auto& width = cfg_.width;
+    const auto& height = cfg_.height;
 
     bgfx::PlatformData bpd{};
     switch (pd.type)
@@ -59,22 +86,23 @@ eperr<void> Renderer::init(const defs::cfg::Render& cfg)
         break;
     }
 
-    bpd.nwh = pd.native_window_handle;
-    bpd.ndt = pd.native_display_type;
+    bgfx::SwapChain swapchain{};
+
+    swapchain.ndt = cfg.pd.native_display_type;
+    swapchain.nwh = cfg.pd.native_window_handle;
+    swapchain.width = width;
+    swapchain.height = height;
 
     bgfx::Init init{};
-
     // 选择一个渲染后端，当设置为 RendererType::Enum::Count
     // 的时候，系统将默认选择一个平台，可以设置Metal，OpenGL ES，Direct 等
     init.type = bgfx::RendererType::Enum::Count;
     // 设置供应商接口Vendor PCI ID，默认设置为0将选择第一个设备来显示。
     init.vendorId = 0;
-    // 设置分辨率大小
-    init.resolution.width = width_;
-    init.resolution.height = height_;
     // BGFX_RESET_VSYNC
     // 其作用主要是让显卡的运算和显示器刷新率一致以稳定输出的画面质量。
-    init.resolution.reset = BGFX_RESET_VSYNC;
+    init.reset = BGFX_RESET_VSYNC;
+    init.swapChain = swapchain;
     init.platformData = bpd;
     bgfx::init(init);
 
@@ -87,6 +115,10 @@ eperr<void> Renderer::init(const defs::cfg::Render& cfg)
     );
 
     program_ = TRY(load_program(cfg));
+
+    tex_ = TRY(load_texture("textures/missing.png"));
+    tex_u_ = bgfx::createUniform("s_tex", bgfx::UniformType::Sampler);
+
     return {};
 }
 
@@ -100,6 +132,7 @@ void Renderer::render()
     bgfx::setViewRect(0, 0, 0, width_, height_);
 
     bgfx::setVertexBuffer(0, vbh_);
+    bgfx::setTexture(0, tex_u_, tex_);
     bgfx::submit(0, program_);
 
     bgfx::touch(0);

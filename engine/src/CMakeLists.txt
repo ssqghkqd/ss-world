@@ -27,6 +27,7 @@ set_linker(${PROJECT_NAME})
 set_fast_options(${PROJECT_NAME})
 
 
+target_link_directories(${PROJECT_NAME} PRIVATE /usr/local/lib)
 # 链接库
 target_link_libraries(${PROJECT_NAME} PRIVATE
         #Python3::Python
@@ -37,13 +38,16 @@ target_link_libraries(${PROJECT_NAME} PRIVATE
         spdlog::spdlog
         EnTT::EnTT
         miniaudio
+        stb_image
 
-        bgfx::bx 
-        bgfx::bgfx
-        bgfx::bimg
-        bgfx::bimg_decode
+        bx
+        bimg
+        bimg_encode
+        bimg_decode
+        bgfx
 
-        
+
+
 )
 
 target_precompile_headers(${PROJECT_NAME} PRIVATE

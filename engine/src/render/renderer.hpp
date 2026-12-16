@@ -25,6 +25,9 @@ class Renderer
 
     defs::render::VertexLayout vert_lt_{};
 
+    bgfx::TextureHandle tex_{};
+    bgfx::UniformHandle tex_u_{};
+
   public:
     Renderer() = default;
     ~Renderer() = default;

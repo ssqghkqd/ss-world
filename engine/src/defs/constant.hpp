@@ -12,8 +12,11 @@ namespace ss::defs
 namespace state
 {
 #ifdef NDEBUG
+// 这是bgfx要求的
+#define BX_CONFIG_DEBUG 0
 constexpr bool IS_DEBUG = false;
 #else
+#define BX_CONFIG_DEBUG 1
 constexpr bool IS_DEBUG = true;
 #endif
 

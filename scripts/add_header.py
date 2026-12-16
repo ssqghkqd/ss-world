@@ -21,7 +21,9 @@ def get_header(file_path: Path, base_dir: Path, year: int, comment: str) -> str:
 
 def has_existing_header(content: str) -> bool:
     """检查文件是否已经有SPDX头部"""
-    return "SPDX-License-Identifier" in (content.lstrip().split("\n")[0] if content else "")
+    return "SPDX-License-Identifier" in (
+        content.lstrip().split("\n")[0] if content else ""
+    )
 
 
 def strip_existing_header(content: str) -> str:
@@ -47,7 +49,9 @@ def add_header_to_file(file_path: Path, header: str):
     file_path.write_text(header + "\n" + content.lstrip(), encoding="utf-8")
 
 
-def process_files(root_dir: Path, base_dir: Path, year: int, extensions: set, comment: str):
+def process_files(
+    root_dir: Path, base_dir: Path, year: int, extensions: set, comment: str
+):
     """通用文件处理函数"""
     if not root_dir.exists():
         print(f"警告: 目录不存在: {root_dir}")
@@ -77,9 +81,19 @@ def main():
     year = datetime.now().year
 
     tasks = [
-        ("C/C++文件", base_dir / "engine" / "src", {".cpp", ".c", ".h", ".hpp", ".cc"}, "//"),
-        ("Python文件", base_dir / "py_script" / "src", {".py"}, "#"),
-        ("着色器文件", base_dir / "shaders", {".glsl", ".frag", ".vert", ".sc"}, "//"),
+        (
+            "C/C++文件",
+            base_dir / "engine" / "src",
+            {".cpp", ".c", ".h", ".hpp", ".cc"},
+            "//",
+        ),
+        # ("Python文件", base_dir / "py_script" / "src", {".py"}, "#"),
+        (
+            "着色器文件",
+            base_dir / "assets" / "shaders",
+            {".glsl", ".frag", ".vert", ".sc"},
+            "//",
+        ),
     ]
 
     for label, directory, exts, comment in tasks:

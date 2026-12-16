@@ -1,14 +1,19 @@
-$input a_position, a_color0
-$output v_color0
+// SPDX-License-Identifier: GPL-3.0-or-later
+//
+// assets/shaders/vs.sc
+// Copyright (C) 2025-2026 ss
+//
+
+$input a_position, a_color0, a_texcoord0
+$output v_color0, v_texcoord0
 
 #include <bgfx_shader.sh>
 
 
+
 void main()
 {
-    // 传递颜色到片段着色器
-    v_color0 = a_color0;
-    
-    // 计算顶点位置（使用默认的模型视图投影矩阵）
-    gl_Position = vec4(a_position, 1.0);
+	gl_Position = vec4(a_position, 1.0);
+	v_color0 = a_color0;
+	v_texcoord0 = a_texcoord0;
 }

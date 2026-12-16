@@ -1,3 +1,9 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+//
+// engine/src/defs/render/shape.hpp
+// Copyright (C) 2025-2026 ss
+//
+
 #pragma once
 
 #include "defs/render/vertex.hpp"

@@ -19,7 +19,5 @@ message(STATUS "找到了yaml-cpp")
 # find_package(Python3 REQUIRED COMPONENTS Development)
 # message(STATUS "找到了python")
 
-find_package(bgfx CONFIG REQUIRED)
-message(STATUS "找到bgfx")
 
 
