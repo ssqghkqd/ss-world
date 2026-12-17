@@ -18,5 +18,8 @@ struct InputStateEvent
 
     // 鼠标
     std::bitset<ButtonCount> button_state{};
+
+    f32 dx{};
+    f32 dy{};
 };
 } // namespace ss::defs::events

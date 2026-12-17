@@ -80,6 +80,9 @@ eperr<void> Window::create_window(u32 width, u32 height, cstr title)
     // 把窗口放在中间
     SDL_SetWindowPosition(window_, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED);
 
+    // 锁住鼠标
+    SDL_SetWindowRelativeMouseMode(window_, true);
+
     LG_DEBUG("窗口创建成功");
 
     return {};
@@ -107,6 +110,12 @@ void Window::broadcast_input() const
     bs[sc<size_t>(ButtonCode::X1)] = buttons & SDL_BUTTON_X1MASK;
     bs[sc<size_t>(ButtonCode::X2)] = buttons & SDL_BUTTON_X2MASK;
     // 用的位掩码 反正就5个手动一下也行
+
+    f32 dx{};
+    f32 dy{};
+    SDL_GetRelativeMouseState(&dx, &dy);
+    current_state.dx = dx;
+    current_state.dy = dy;
 
     auto& dp = r_.ctx().get<entt::dispatcher>();
     dp.trigger(current_state);

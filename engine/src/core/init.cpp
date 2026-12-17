@@ -9,10 +9,10 @@
 #include "clock.hpp"
 #include "core/input_reg.hpp"
 #include "core/window.hpp"
+#include "defs/cfg/render.hpp"
 #include "defs/constant.hpp"
 #include "defs/error.hpp"
 #include "defs/func.hpp"
-#include "defs/cfg/render.hpp"
 #include "defs/type.hpp"
 #include "render/renderer.hpp"
 #include "resources/cfg_mag.hpp"
@@ -65,7 +65,7 @@ eperr<void> init_renderer(rg& r)
 
     cfg_render.pd = pd;
 
-    TRY(render.init(cfg_render));
+    TRY(render.init(r, cfg_render));
     return {};
 }
 

@@ -15,6 +15,7 @@
 #include "core/window.hpp"
 
 #include "render/renderer.hpp"
+#include <spdlog/spdlog.h>
 
 namespace ss::core
 {
@@ -38,6 +39,8 @@ i32 App::run()
     }
     LG_DEBUG("游戏开始");
     mainloop();
+
+    spdlog::shutdown();
     return 0;
 }
 
@@ -53,7 +56,7 @@ void App::mainloop()
     {
         clock.update();
 
-        render.render();
+        render.render(sc<f32>(clock.t()), sc<f32>(clock.dt()));
         render.frame();
 
         window.poll_events();

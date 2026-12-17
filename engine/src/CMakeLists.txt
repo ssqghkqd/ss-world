@@ -38,7 +38,6 @@ target_link_libraries(${PROJECT_NAME} PRIVATE
         spdlog::spdlog
         EnTT::EnTT
         miniaudio
-        stb_image
 
         bx
         bimg

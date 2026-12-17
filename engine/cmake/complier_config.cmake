@@ -12,6 +12,8 @@ function(set_target_warnings target)
                 -Wshadow
                 -Wunused
                 -Werror
+
+                $<$<CONFIG:Debug>:-fsanitize=address -fno-omit-frame-pointer>
         )
 endfunction()
 
@@ -19,6 +21,7 @@ function(set_linker target)
         target_link_options(${target} PRIVATE 
                 -fuse-ld=lld
                 $<$<CONFIG:Release>:-flto>
+                $<$<CONFIG:Debug>:-fsanitize=address>
         )
 
 endfunction()

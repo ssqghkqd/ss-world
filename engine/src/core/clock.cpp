@@ -12,7 +12,6 @@
 namespace ss::core
 {
 using GameClock = std::chrono::high_resolution_clock;
-using Seconds = std::chrono::seconds;
 
 void Clock::start()
 {
@@ -22,8 +21,8 @@ void Clock::start()
 void Clock::update()
 {
     const auto now = GameClock::now();
-    dt_ = std::chrono::duration_cast<Seconds>(now - last_frame_time_).count();
-    t_ = std::chrono::duration_cast<Seconds>(now - start_time_).count();
+    dt_ = std::chrono::duration<f64>(now - last_frame_time_).count();
+    t_ = std::chrono::duration<f64>(now - start_time_).count();
     last_frame_time_ = now;
 
     update_fps(now);
@@ -36,8 +35,7 @@ void Clock::update_fps(const GameClock::time_point& now)
     {
         return;
     }
-    if (std::chrono::duration_cast<Seconds>(now - last_fps_time_).count()
-        >= 1.0f)
+    if (std::chrono::duration<f32>(now - last_fps_time_).count() >= 1.0f)
     {
         LG_DEBUG("fps: {}", fps_);
         fps_ = 0;

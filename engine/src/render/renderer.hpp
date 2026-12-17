@@ -10,6 +10,7 @@
 
 #include "defs/cfg/render.hpp"
 #include "defs/error.hpp"
+#include "defs/event/input_state.hpp"
 #include "defs/render/vertex.hpp"
 #include "defs/type.hpp"
 
@@ -28,6 +29,14 @@ class Renderer
     bgfx::TextureHandle tex_{};
     bgfx::UniformHandle tex_u_{};
 
+    vec3 pos_{ 0.0f, 0.0f, 0.0f };
+
+    f32 dt_{};
+    f32 t_{};
+
+    f32 pitch_{};
+    f32 yaw_{};
+
   public:
     Renderer() = default;
     ~Renderer() = default;
@@ -36,11 +45,12 @@ class Renderer
     Renderer(Renderer&&) = delete;
     Renderer& operator=(Renderer&&) = delete;
 
-    eperr<void> init(const defs::cfg::Render& cfg);
+    eperr<void> init(rg& r, const defs::cfg::Render& cfg);
 
-    void render();
+    void render(f32 t, f32 dt);
     void frame();
 
   private:
+    void handle_input(const defs::events::InputStateEvent& e);
 };
 } // namespace ss::render
