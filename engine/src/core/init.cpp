@@ -17,6 +17,7 @@
 #include "game/player_sys.hpp"
 #include "game/world.hpp"
 #include "render/renderer.hpp"
+#include "resources/audio_mag.hpp"
 #include "resources/cfg_mag.hpp"
 
 namespace ss::core::init
@@ -32,6 +33,7 @@ void fill_reg(rg& r)
     r.ctx().emplace<input::InputRegister>(r);
 
     r.ctx().emplace<res::CfgMag>();
+    r.ctx().emplace<res::AudioMag>();
 }
 
 eperr<void> load_config(rg& r)
@@ -82,6 +84,17 @@ eperr<void> init_window(rg& r)
     return {};
 }
 
+eperr<void> init_audio(rg& r)
+{
+    auto& audio = r.ctx().get<res::AudioMag>();
+
+    TRY(audio.init());
+
+    const auto h = TRY(audio.load_sound("audio/identity.mp3"));
+    audio.play_sound(h, 15.0f);
+    return {};
+}
+
 eperr<void> init(rg& r)
 {
     fill_reg(r);
@@ -95,6 +108,8 @@ eperr<void> init(rg& r)
     TRY(init_window(r));
 
     TRY(init_renderer(r));
+
+    TRY(init_audio(r));
 
     return {};
 }

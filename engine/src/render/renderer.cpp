@@ -206,6 +206,8 @@ void Renderer::render_pic(f32 t)
 
     model = glm::scale(model, 5.0f * vec3{ 1.0f, 1.0f, 1.0f });
 
+    // 这个是让这个图片转的最重要的地方好吧 太难绷了
+
     bgfx::setTransform(glm::value_ptr(model));
     bgfx::setVertexBuffer(0, mesh.vb);
     bgfx::setIndexBuffer(mesh.ib);

@@ -22,7 +22,7 @@ void create_player(rg& r)
     r.emplace<defs::game::comp::Transform>(p);
     auto& vc = r.emplace<defs::game::comp::Velocity>(p);
 
-    vc.v = 5.0f; // TODO 硬编码
+    vc.v = 10.0f; // TODO 硬编码
 }
 
 void handle_input_to_player_move(rg& r, const defs::events::InputStateEvent& e)

@@ -16,9 +16,9 @@ void World::init(rg& r)
         blocks_.data(), defs::game::WORLD_SIZE_X, defs::game::WORLD_SIZE_Y, defs::game::WORLD_SIZE_Z
     );
 
-    for (size_t x = 0; x < 8; ++x)
+    for (size_t x = 0; x < 16; ++x)
     {
-        for (size_t y = 0; y < 8; ++y)
+        for (size_t y = 0; y < 16; ++y)
         {
             grid[x, y, 0].type = defs::game::BlockType::GRASS_BLOCK;
         }
@@ -31,7 +31,14 @@ void World::init(rg& r)
     grid[5, 4, 5].type = defs::game::BlockType::GRASS_BLOCK;
     grid[5, 4, 6].type = defs::game::BlockType::GRASS_BLOCK;
 
-    // 在0高度处放一层草方块
+    grid[5, 4, 7].type = defs::game::BlockType::GRASS_BLOCK;
+
+    grid[5, 4, 8].type = defs::game::BlockType::GRASS_BLOCK;
+    grid[5, 4, 9].type = defs::game::BlockType::GRASS_BLOCK;
+
+
+
+    // 在0高度处放一层草方块 然后我可以让这个格调更大一点
 }
 
 void World::update(rg& r, f32 dt)

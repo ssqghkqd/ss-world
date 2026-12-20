@@ -12,8 +12,7 @@ namespace ss
 
 // cpp转换太丑了 包装一下 c风格又不太安全
 // 只用这两个 动态转换因为关了rtti不能用 const转换就不应该使用
-template <typename To, typename From>
-constexpr auto sc(From value) noexcept -> To
+template <typename To, typename From> constexpr auto sc(From value) noexcept -> To
 {
     return static_cast<To>(value);
 }

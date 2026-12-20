@@ -13,6 +13,7 @@
 
 namespace ss::utils::file_utils
 {
+eperr<std::filesystem::path> get_resource_path(const std::filesystem::path& relative_path);
 eperr<std::string> read_file_to_string(csvi<std::filesystem::path> path);
 
 eperr<std::vector<byte>> read_file_to_bytes(csvi<std::filesystem::path> path);

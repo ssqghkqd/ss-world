@@ -17,7 +17,7 @@ namespace ss::utils::file_utils
 {
 using Path = std::filesystem::path;
 
-static eperr<Path> get_resource_path(const Path& relative_path)
+eperr<Path> get_resource_path(const Path& relative_path)
 {
     static const std::array<Path, 3> POSSIBLE_PATHS
         = { "../assets/", "../../assets/", "./assets/" };
