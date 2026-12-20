@@ -7,7 +7,11 @@
 #include "utils/maths.hpp"
 
 #include <algorithm>
+#include <array>
+#include <bgfx/bgfx.h>
+#include <bx/math.h>
 #include <cmath>
+#include <glm/trigonometric.hpp>
 
 namespace ss::utils::maths
 {
@@ -25,5 +29,26 @@ vec3 pitch_yaw_2_front(f32 pitch, f32 yaw)
 {
     return vec3{ cos(pitch) * cos(yaw), cos(pitch) * sin(yaw), sin(pitch) };
     // z向上的的球坐标，pitch是向量与xz平面的夹角，yaw是向量在xz平面的投影相对于x+转过的角度
+}
+
+mat4 perspective(f32 fovy, f32 aspect, f32 z_near, f32 z_far)
+{
+    // 默认右手系
+    std::array<f32, 16> mat{};
+    bx::mtxProj(
+        mat.data(),
+        glm::degrees(fovy),
+        aspect,
+        z_near,
+        z_far,
+        bgfx::getCaps()->homogeneousDepth,
+        bx::Handedness::Right
+    );
+
+    static_assert(sizeof(glm::mat4) == sizeof(float) * 16, "glm::mat4 layout unexpected");
+
+    mat4 result{};
+    std::memcpy(&result, mat.data(), sizeof(f32) * 16);
+    return result;
 }
 } // namespace ss::utils::maths

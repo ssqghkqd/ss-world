@@ -24,4 +24,6 @@ f32 normalize_pitch(f32 pitch);
 f32 normalize_yaw(f32 yaw);
 
 vec3 pitch_yaw_2_front(f32 pitch, f32 yaw);
+
+mat4 perspective(f32 fovy, f32 aspect, f32 z_near, f32 z_far);
 } // namespace ss::utils::maths

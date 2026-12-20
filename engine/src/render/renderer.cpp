@@ -12,7 +12,9 @@
 #include <bgfx/defines.h>
 #include <bimg/decode.h>
 #include <bx/allocator.h>
+#include <cassert>
 #include <cmath>
+#include <cstddef>
 #include <entt/signal/fwd.hpp>
 #include <glm/ext.hpp>
 #include <glm/ext/matrix_transform.hpp>
@@ -46,31 +48,6 @@ eperr<bgfx::ProgramHandle> load_program(const defs::cfg::Render& cfg)
     bgfx::ShaderHandle fsh = bgfx::createShader(fc_mem);
 
     return bgfx::createProgram(vsh, fsh, true); // true 表示 destroy shader handles
-}
-
-eperr<bgfx::TextureHandle> load_texture(const std::string& path)
-{
-    const auto tex = TRY(utils::file_utils::read_file_to_bytes(path));
-
-    bx::DefaultAllocator alloc{};
-    const auto* img = bimg::imageParse(&alloc, tex.data(), tex.size());
-    if (!img)
-    {
-        RET_ERR("解析图片错误");
-    }
-
-    const auto* mem = bgfx::copy(img->m_data, img->m_size);
-
-    auto texh = bgfx::createTexture2D(
-        img->m_width,
-        img->m_height,
-        img->m_numMips > 1,
-        img->m_numLayers,
-        sc<bgfx::TextureFormat::Enum>(img->m_format),
-        BGFX_TEXTURE_NONE | BGFX_SAMPLER_NONE,
-        mem
-    );
-    return texh;
 }
 
 } // namespace ss
@@ -139,8 +116,9 @@ eperr<void> Renderer::init(rg& r, const defs::cfg::Render& cfg)
 
     program_ = TRY(load_program(cfg));
 
-    grass = TRY(load_texture("textures/grass_block.png"));
-    picture = TRY(load_texture("textures/picture.png"));
+    picture_ = TRY(tex_mag_->load_texture("textures/picture.png"));
+    TRY(bind_blocks_texture());
+
     sampler = bgfx::createUniform("s_tex", bgfx::UniformType::Sampler);
 
     auto& dp = r.ctx().get<entt::dispatcher>();
@@ -196,6 +174,7 @@ void Renderer::render_pic(f32 t)
     constexpr f32 radius = 10.0f;
 
     const auto& mesh = mesh_mag_->get_mesh(card_mesh_);
+    const auto& tex = tex_mag_->get_texture(picture_);
 
     mat4 model = mat4(1.0f);
     model = glm::translate(mat4(1.0f), { 0.0f, 0.0f, 10.0f });
@@ -206,12 +185,10 @@ void Renderer::render_pic(f32 t)
 
     model = glm::scale(model, 5.0f * vec3{ 1.0f, 1.0f, 1.0f });
 
-    // 这个是让这个图片转的最重要的地方好吧 太难绷了
-
     bgfx::setTransform(glm::value_ptr(model));
     bgfx::setVertexBuffer(0, mesh.vb);
     bgfx::setIndexBuffer(mesh.ib);
-    bgfx::setTexture(0, sampler, picture);
+    bgfx::setTexture(0, sampler, tex);
     bgfx::setState(state_);
 
     bgfx::submit(0, program_);
@@ -219,17 +196,15 @@ void Renderer::render_pic(f32 t)
 
 void Renderer::render_block(ivec3 pos, defs::game::BlockType id)
 {
-    if (id == defs::game::BlockType::AIR)
-    {
-        return;
-    }
+    assert(sc<size_t>(id) != 0 && "传入了空气");
     const auto& mesh = mesh_mag_->get_mesh(block_mesh_);
+    const auto& tex = tex_mag_->get_block_texture(id);
 
     auto model = glm::translate(mat4(1.0f), sc<vec3>(pos));
     bgfx::setTransform(glm::value_ptr(model));
     bgfx::setVertexBuffer(0, mesh.vb);
     bgfx::setIndexBuffer(mesh.ib);
-    bgfx::setTexture(0, sampler, grass);
+    bgfx::setTexture(0, sampler, tex);
     bgfx::setState(state_);
 
     bgfx::submit(0, program_);
@@ -247,7 +222,7 @@ void Renderer::set_viewrect_and_proj()
 {
     bgfx::setViewRect(0, 0, 0, width_, height_);
     const f32 aspect = sc<f32>(width_) / sc<f32>(height_);
-    proj_ = glm::perspectiveRH_ZO(glm::radians(90.0f), aspect, 0.1f, 100.0f);
+    proj_ = utils::maths::perspective(M_PI * 0.5f, aspect, 0.1f, 100.0f);
 }
 
 void Renderer::rebuild_swapchain()
@@ -257,8 +232,21 @@ void Renderer::rebuild_swapchain()
     bgfx::reset(BGFX_RESET_VSYNC, &swapchain_);
 }
 
+eperr<void> Renderer::bind_blocks_texture()
+{
+    std::array textures{ "null", "textures/stone.png", "textures/grass_block.png" };
+    for (size_t id = 1; id < sc<size_t>(defs::game::BlockType::COUNT); ++id)
+    {
+        const auto h = TRY(tex_mag_->load_texture(textures[id]));
+        tex_mag_->bind_block_texture(sc<defs::game::BlockType>(id), h);
+    }
+
+    return {};
+}
+
 void Renderer::shutdown()
 {
+    tex_mag_->shutdown();
     mesh_mag_->shutdown();
     bgfx::shutdown();
 }

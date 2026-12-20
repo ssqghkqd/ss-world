@@ -7,6 +7,8 @@ enum class BlockType : u8
     AIR,
     STONE,
     GRASS_BLOCK,
+
+    COUNT,
 };
 
 struct Block

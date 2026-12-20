@@ -8,6 +8,7 @@
 
 #include <bgfx/bgfx.h>
 #include <bgfx/defines.h>
+#include <memory>
 
 #include "defs/cfg/render.hpp"
 #include "defs/error.hpp"
@@ -18,6 +19,7 @@
 #include "defs/type.hpp"
 #include "render/camera.hpp"
 #include "render/mesh_mag.hpp"
+#include "render/texture_mag.hpp"
 
 namespace ss::render
 {
@@ -27,14 +29,14 @@ class Renderer
     defs::cfg::Render cfg_{};
 
     uptr<MeshMag> mesh_mag_{ std::make_unique<MeshMag>() };
+    uptr<TextureMag> tex_mag_{ std::make_unique<TextureMag>() };
 
     MeshHandle block_mesh_{};
     MeshHandle card_mesh_{};
 
-    bgfx::ProgramHandle program_{};
+    TextureHandle picture_{};
 
-    bgfx::TextureHandle grass{};
-    bgfx::TextureHandle picture{};
+    bgfx::ProgramHandle program_{};
 
     bgfx::UniformHandle sampler{};
 
@@ -78,5 +80,7 @@ class Renderer
     void set_viewrect_and_proj();
 
     void rebuild_swapchain();
+
+    eperr<void> bind_blocks_texture();
 };
 } // namespace ss::render

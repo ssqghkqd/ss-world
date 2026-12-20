@@ -23,20 +23,18 @@ void World::init(rg& r)
             grid[x, y, 0].type = defs::game::BlockType::GRASS_BLOCK;
         }
     }
-    grid[4, 4, 1].type = defs::game::BlockType::GRASS_BLOCK;
-    grid[6, 4, 1].type = defs::game::BlockType::GRASS_BLOCK;
-    grid[5, 4, 2].type = defs::game::BlockType::GRASS_BLOCK;
-    grid[5, 4, 3].type = defs::game::BlockType::GRASS_BLOCK;
-    grid[5, 4, 4].type = defs::game::BlockType::GRASS_BLOCK;
-    grid[5, 4, 5].type = defs::game::BlockType::GRASS_BLOCK;
-    grid[5, 4, 6].type = defs::game::BlockType::GRASS_BLOCK;
+    grid[4, 4, 1].type = defs::game::BlockType::STONE;
+    grid[6, 4, 1].type = defs::game::BlockType::STONE;
+    grid[5, 4, 2].type = defs::game::BlockType::STONE;
+    grid[5, 4, 3].type = defs::game::BlockType::STONE;
+    grid[5, 4, 4].type = defs::game::BlockType::STONE;
+    grid[5, 4, 5].type = defs::game::BlockType::STONE;
+    grid[5, 4, 6].type = defs::game::BlockType::STONE;
 
-    grid[5, 4, 7].type = defs::game::BlockType::GRASS_BLOCK;
+    grid[5, 4, 7].type = defs::game::BlockType::STONE;
 
-    grid[5, 4, 8].type = defs::game::BlockType::GRASS_BLOCK;
-    grid[5, 4, 9].type = defs::game::BlockType::GRASS_BLOCK;
-
-
+    grid[5, 4, 8].type = defs::game::BlockType::STONE;
+    grid[5, 4, 9].type = defs::game::BlockType::STONE;
 
     // 在0高度处放一层草方块 然后我可以让这个格调更大一点
 }
