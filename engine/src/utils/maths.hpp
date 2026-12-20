@@ -5,20 +5,23 @@
 //
 
 #pragma once
+#include "defs/constant.hpp"
 #include "defs/type.hpp"
 
 namespace ss::utils::maths
 {
-template <typename T>
-[[nodiscard]] inline f32 length(const T& vec)
+template <typename T> [[nodiscard]] inline f32 length(const T& vec)
 {
     return glm::length(vec);
 }
 
-template <typename T>
-[[nodiscard]] inline T normalize(const T& vec)
+template <typename T> [[nodiscard]] inline T normalize(const T& vec)
 {
     return glm::normalize(vec);
 }
 
+f32 normalize_pitch(f32 pitch);
+f32 normalize_yaw(f32 yaw);
+
+vec3 pitch_yaw_2_front(f32 pitch, f32 yaw);
 } // namespace ss::utils::maths

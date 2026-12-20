@@ -6,7 +6,7 @@
 
 #include "core/window.hpp"
 
-#include <algorithm>
+#include <SDL3/SDL_events.h>
 #include <string_view>
 
 #include <SDL3/SDL.h>
@@ -15,6 +15,7 @@
 #include <SDL3/SDL_oldnames.h>
 #include <SDL3/SDL_scancode.h>
 #include <SDL3/SDL_video.h>
+
 #include <entt/fwd.hpp>
 
 #include "defs/cfg/render.hpp"
@@ -23,8 +24,7 @@
 #include "defs/event/window.hpp"
 #include "defs/func.hpp"
 #include "defs/input/key_code.hpp"
-
-#include "utils/log/log_marco.hpp"
+#include "defs/log.hpp"
 
 namespace ss::core
 {
@@ -133,10 +133,12 @@ void Window::close_window()
 
 void Window::poll_events()
 {
-    SDL_Event event{};
-    while (SDL_PollEvent(&event))
+    auto& dp = r_.ctx().get<entt::dispatcher>();
+
+    SDL_Event e{};
+    while (SDL_PollEvent(&e))
     {
-        switch (event.type)
+        switch (e.type)
         {
         case SDL_EVENT_QUIT:
             should_close_ = true;
@@ -144,11 +146,13 @@ void Window::poll_events()
 
         case SDL_EVENT_WINDOW_CLOSE_REQUESTED:
             // 只处理属于我们这个 window 的事件
-            if (event.window.windowID == SDL_GetWindowID(window_))
+            if (e.window.windowID == SDL_GetWindowID(window_))
             {
                 should_close_ = true;
             }
             break;
+        case SDL_EVENT_WINDOW_RESIZED:
+            dp.trigger(defs::events::WindowResized{ .width=e.window.data1, .heitght=e.window.data2 });
         default:
             break;
         }

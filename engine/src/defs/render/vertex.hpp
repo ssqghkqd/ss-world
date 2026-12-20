@@ -25,6 +25,8 @@ struct Vertex
     u32 abgr{};
 };
 
+using VertexIndex = u16; // 一定是u16
+
 struct VertexLayout
 {
     bgfx::VertexLayout vert_layout{};

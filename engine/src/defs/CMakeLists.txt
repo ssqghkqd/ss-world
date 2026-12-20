@@ -4,5 +4,6 @@ PRIVATE
 type.hpp
 func.hpp
 error.hpp
-constant.hpp
+log.hpp
+macro.hpp
 )

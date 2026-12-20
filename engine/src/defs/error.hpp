@@ -6,9 +6,9 @@
 
 #pragma once
 #include <expected>
+#include <format>
 #include <source_location>
 #include <string>
-#include <string_view>
 
 namespace ss::defs::error
 {
@@ -36,26 +36,10 @@ class Error
         return error_message_;
     }
 
-    Error(Error&& other) noexcept : error_message_(std::move(other.error_message_))
-    {
-    }
-    Error& operator=(Error&& other) noexcept
-    {
-        if (this != &other)
-        {
-            error_message_ = std::move(other.error_message_);
-        }
-        return *this;
-    }
+    Error(Error&& other) = default;
+    Error& operator=(Error&& other) = default;
     Error(const Error&) = default;
-    Error& operator=(const Error& other)
-    {
-        if (this != &other)
-        {
-            error_message_ = other.error_message_;
-        }
-        return *this;
-    }
+    Error& operator=(const Error& other) = default;
 };
 } // namespace ss::defs::error
 

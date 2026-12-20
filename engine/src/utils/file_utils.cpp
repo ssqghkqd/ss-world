@@ -11,13 +11,13 @@
 
 #include "defs/error.hpp"
 #include "defs/func.hpp"
-#include "utils/log/log_marco.hpp"
+#include "defs/log.hpp"
 
 namespace ss::utils::file_utils
 {
 using Path = std::filesystem::path;
 
-eperr<Path> get_resource_path(const Path& relative_path)
+static eperr<Path> get_resource_path(const Path& relative_path)
 {
     static const std::array<Path, 3> POSSIBLE_PATHS
         = { "../assets/", "../../assets/", "./assets/" };

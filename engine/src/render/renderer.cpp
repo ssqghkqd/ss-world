@@ -4,33 +4,35 @@
 // Copyright (C) 2025-2026 ss
 //
 
-#include "defs/cfg/basic.hpp"
-#include "defs/cfg/render.hpp"
-#include "defs/error.hpp"
-#include "defs/event/input_state.hpp"
-#include "defs/input/key_code.hpp"
-#include "defs/render/shape.hpp"
 #include "render/renderer.hpp"
-#include "utils/file_utils.hpp"
-#include "utils/log/log_marco.hpp"
+
+#include <bx/math.h>
 
 #include <bgfx/bgfx.h>
 #include <bgfx/defines.h>
 #include <bimg/decode.h>
 #include <bx/allocator.h>
-
 #include <cmath>
 #include <entt/signal/fwd.hpp>
 #include <glm/ext.hpp>
-#include <glm/ext/matrix_clip_space.hpp>
 #include <glm/ext/matrix_transform.hpp>
-#include <glm/ext/quaternion_geometric.hpp>
 #include <glm/gtc/type_ptr.hpp>
+#include <glm/trigonometric.hpp>
+
+#include "defs/cfg/render.hpp"
+#include "defs/error.hpp"
+#include "defs/event/window.hpp"
+#include "defs/game/block.hpp"
+#include "defs/game/coord.hpp"
+
+#include "defs/render/shape.hpp"
+
+#include "defs/render/vertex.hpp"
+#include "utils/file_utils.hpp"
+#include "utils/maths.hpp"
 
 namespace ss
 {
-constexpr vec3 up = { 0, 1, 0 };
-
 eperr<bgfx::ProgramHandle> load_program(const defs::cfg::Render& cfg)
 {
     const auto vs = TRY(utils::file_utils::read_file_to_bytes(cfg.vs_path));
@@ -83,8 +85,8 @@ eperr<void> Renderer::init(rg& r, const defs::cfg::Render& cfg)
     cfg_ = cfg;
 
     const auto& pd = cfg_.pd;
-    const auto& width = cfg_.width;
-    const auto& height = cfg_.height;
+    width_ = cfg_.width;
+    height_ = cfg_.height;
 
     bgfx::PlatformData bpd{};
     switch (pd.type)
@@ -103,8 +105,9 @@ eperr<void> Renderer::init(rg& r, const defs::cfg::Render& cfg)
 
     swapchain.ndt = cfg.pd.native_display_type;
     swapchain.nwh = cfg.pd.native_window_handle;
-    swapchain.width = width;
-    swapchain.height = height;
+    swapchain.width = width_;
+    swapchain.height = height_;
+    swapchain.formatDepthStencil = bgfx::TextureFormat::D24S8; // 打开深度缓冲区！！设置24位精度
 
     bgfx::Init init{};
     // 选择一个渲染后端，当设置为 RendererType::Enum::Count
@@ -114,145 +117,148 @@ eperr<void> Renderer::init(rg& r, const defs::cfg::Render& cfg)
     init.vendorId = 0;
     // BGFX_RESET_VSYNC
     // 其作用主要是让显卡的运算和显示器刷新率一致以稳定输出的画面质量。
-    init.reset = BGFX_RESET_NONE;
+    init.reset = BGFX_RESET_VSYNC;
     init.swapChain = swapchain;
     init.platformData = bpd;
+
     bgfx::init(init);
 
-    // -----
-    vert_lt_.init();
+    bgfx::setDebug(BGFX_DEBUG_TEXT | BGFX_DEBUG_STATS);
 
-    vbh_ = bgfx::createVertexBuffer(
-        bgfx::makeRef(defs::render::cube_verts.data(), sizeof(defs::render::cube_verts)),
-        vert_lt_.vert_layout
+    swapchain_ = swapchain;
+
+    // -----
+    TRY(mesh_mag_->init());
+
+    block_mesh_ = mesh_mag_->create_mesh(
+        defs::render::BLOCK_VERT_DATA.verts, defs::render::BLOCK_VERT_DATA.indices
+    );
+    card_mesh_ = mesh_mag_->create_mesh(
+        defs::render::CARD_VERT_DATA.verts, defs::render::CARD_VERT_DATA.indices
     );
 
     program_ = TRY(load_program(cfg));
 
-    tex_ = TRY(load_texture("textures/grass_block.png"));
-    tex_u_ = bgfx::createUniform("s_tex", bgfx::UniformType::Sampler);
+    grass = TRY(load_texture("textures/grass_block.png"));
+    picture = TRY(load_texture("textures/picture.png"));
+    sampler = bgfx::createUniform("s_tex", bgfx::UniformType::Sampler);
 
     auto& dp = r.ctx().get<entt::dispatcher>();
-    dp.sink<defs::events::InputStateEvent>().connect<&Renderer::handle_input>(this);
+    dp.sink<defs::events::WindowResized>().connect<&Renderer::handle_window_resized>(this);
+
+    set_viewrect_and_proj();
+
     return {};
 }
 
-void Renderer::render(f32 t, f32 dt)
+void Renderer::start_frame()
 {
-    constexpr f32 w = M_PI_2; // 角速度
-    constexpr f32 r = 2;
+}
 
-    t_ = t;
-    dt_ = dt;
+void Renderer::render_frame(rg& r, const defs::game::RenderData& data, f32 t)
+{
+    cam_->camera_follow_player(r);
+
     const auto& bg = cfg_.bg_color;
-    const auto& width = cfg_.width;
-    const auto& height = cfg_.height;
 
-    const auto model1 = glm::translate(mat4(1), r * vec3(sin(w * t_), 0.0f, cos(w * t)))
-                        * glm::rotate(mat4(1), 2 * w * t_, vec3(1, 0, 0));
+    const vec3 front = utils::maths::pitch_yaw_2_front(cam_->pitch, cam_->yaw);
 
-    const auto model3 = glm::translate(mat4(1), vec3(0.0f, 2 * r * cos(w * t), r * sin(w * t)))
-                        * glm::rotate(mat4(1), -3 * w * t, vec3(0, 1, 0));
-
-    const auto model4 = glm::translate(mat4(1), vec3(3 * r * cos(w * t), r * sin(w * t), 0.0f))
-                        * glm::rotate(mat4(1), 67 * w * t, vec3(0, 0, 1));
-
-    const auto model2 = glm::translate(mat4(1), vec3(0, 0, 0));
-
-    const vec3 front = { cos(pitch_) * cos(yaw_), sin(pitch_), cos(pitch_) * sin(yaw_) };
-
-    const auto view = glm::lookAt(pos_, pos_ + front, up);
-
-    const f32 aspect = sc<f32>(width) / sc<f32>(height);
-    const auto proj = glm::perspective(glm::radians(90.0f), aspect, 0.1f, 100.0f);
+    const auto view = glm::lookAt(cam_->pos, cam_->pos + front, defs::game::UP);
 
     // -----
 
+    bgfx::setViewTransform(0, glm::value_ptr(view), glm::value_ptr(proj_));
+
     bgfx::setViewClear(0, BGFX_CLEAR_COLOR | BGFX_CLEAR_DEPTH, bg, 1.0f, 0);
-    bgfx::setViewRect(0, 0, 0, width, height);
 
-    bgfx::setViewTransform(0, glm::value_ptr(view), glm::value_ptr(proj));
-
-    bgfx::setTransform(glm::value_ptr(model1));
-    bgfx::setVertexBuffer(0, vbh_);
-    bgfx::setTexture(0, tex_u_, tex_);
-    bgfx::submit(0, program_);
-
-    bgfx::setTransform(glm::value_ptr(model2));
-    bgfx::setVertexBuffer(0, vbh_);
-    bgfx::setTexture(0, tex_u_, tex_);
-    bgfx::submit(0, program_);
-
-    bgfx::setTransform(glm::value_ptr(model3));
-    bgfx::setVertexBuffer(0, vbh_);
-    bgfx::setTexture(0, tex_u_, tex_);
-    bgfx::submit(0, program_);
-
-    bgfx::setTransform(glm::value_ptr(model4));
-    bgfx::setVertexBuffer(0, vbh_);
-    bgfx::setTexture(0, tex_u_, tex_);
-    bgfx::submit(0, program_);
-
+    render_blocks(data);
+    render_pic(t);
     bgfx::touch(0);
 }
 
-void Renderer::frame()
+void Renderer::end_frame()
 {
     bgfx::frame();
 }
 
-void Renderer::handle_input(const defs::events::InputStateEvent& e)
+void Renderer::handle_window_resized(const defs::events::WindowResized& e)
 {
-    constexpr f32 v = 5.0f;
-    constexpr f32 sensitivity = 0.002f;
+    width_ = sc<u32>(e.width);
+    height_ = sc<u32>(e.heitght);
 
-    yaw_ += e.dx * sensitivity;
-    pitch_ -= e.dy * sensitivity;
+    rebuild_swapchain();
+    set_viewrect_and_proj();
+}
 
-    pitch_ = glm::clamp(pitch_, glm::radians(-89.0f), glm::radians(89.0f));
-    // 防万向节死锁
+void Renderer::render_pic(f32 t)
+{
+    constexpr f32 w = M_PI * 0.5f; // 角速度
+    constexpr f32 radius = 10.0f;
 
-    const vec3 front = { cos(pitch_) * cos(yaw_), sin(pitch_), cos(pitch_) * sin(yaw_) };
+    const auto& mesh = mesh_mag_->get_mesh(card_mesh_);
 
-    const vec3 front_xz = { front.x, 0.0f, front.z };
+    mat4 model = mat4(1.0f);
+    model = glm::translate(mat4(1.0f), { 0.0f, 0.0f, 10.0f });
+    model = glm::rotate(model, glm::radians(-90.0f), { 1.0f, 0.0f, 0.0f });
 
-    vec3 dir{ 0, 0, 0 };
+    model = glm::translate(model, { radius * sin(w * t), 0.0f, radius * cos(w * t) });
+    model = glm::rotate(model, w * t, { 0.0f, 1.0f, 0.0f });
 
-    if (e.key_state[sc<size_t>(defs::KeyCode::W)])
+    model = glm::scale(model, 5.0f * vec3{ 1.0f, 1.0f, 1.0f });
+
+    bgfx::setTransform(glm::value_ptr(model));
+    bgfx::setVertexBuffer(0, mesh.vb);
+    bgfx::setIndexBuffer(mesh.ib);
+    bgfx::setTexture(0, sampler, picture);
+    bgfx::setState(state_);
+
+    bgfx::submit(0, program_);
+}
+
+void Renderer::render_block(ivec3 pos, defs::game::BlockType id)
+{
+    if (id == defs::game::BlockType::AIR)
     {
-        dir += front_xz;
+        return;
     }
-    if (e.key_state[sc<size_t>(defs::KeyCode::S)])
-    {
-        dir += -front_xz;
-    }
+    const auto& mesh = mesh_mag_->get_mesh(block_mesh_);
 
-    if (e.key_state[sc<size_t>(defs::KeyCode::D)])
-    {
-        // 前 叉乘 上 = 右
-        dir += glm::cross(front_xz, up);
-    }
-    if (e.key_state[sc<size_t>(defs::KeyCode::A)])
-    {
-        // - 前 叉乘 上 = 左
-        dir += -glm::cross(front_xz, up);
-    }
+    auto model = glm::translate(mat4(1.0f), sc<vec3>(pos));
+    bgfx::setTransform(glm::value_ptr(model));
+    bgfx::setVertexBuffer(0, mesh.vb);
+    bgfx::setIndexBuffer(mesh.ib);
+    bgfx::setTexture(0, sampler, grass);
+    bgfx::setState(state_);
 
-    if (e.key_state[sc<size_t>(defs::KeyCode::SPACE)])
-    {
-        dir += up;
-    }
-    if (e.key_state[sc<size_t>(defs::KeyCode::LSHIFT)])
-    {
-        dir += -up;
-    }
+    bgfx::submit(0, program_);
+}
 
-    if (glm::length(dir) > 0)
+void Renderer::render_blocks(const defs::game::RenderData& data)
+{
+    for (const auto& block : data.data)
     {
-        dir = glm::normalize(dir);
+        render_block(block.pos, block.id);
     }
+}
 
-    pos_ += v * dt_ * dir;
+void Renderer::set_viewrect_and_proj()
+{
+    bgfx::setViewRect(0, 0, 0, width_, height_);
+    const f32 aspect = sc<f32>(width_) / sc<f32>(height_);
+    proj_ = glm::perspectiveRH_ZO(glm::radians(90.0f), aspect, 0.1f, 100.0f);
+}
+
+void Renderer::rebuild_swapchain()
+{
+    swapchain_.height = height_;
+    swapchain_.width = width_;
+    bgfx::reset(BGFX_RESET_VSYNC, &swapchain_);
+}
+
+void Renderer::shutdown()
+{
+    mesh_mag_->shutdown();
+    bgfx::shutdown();
 }
 
 } // namespace ss::render

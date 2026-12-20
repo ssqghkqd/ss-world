@@ -14,32 +14,20 @@
 #include "defs/error.hpp"
 #include "defs/func.hpp"
 #include "defs/type.hpp"
+#include "game/player_sys.hpp"
+#include "game/world.hpp"
 #include "render/renderer.hpp"
 #include "resources/cfg_mag.hpp"
 
 namespace ss::core::init
 {
-eperr<void> init(rg& r)
-{
-    fill_reg(r);
-
-    TRY(load_config(r));
-
-    init_basic(r);
-
-    TRY(init_window(r));
-
-    TRY(init_renderer(r));
-
-    return {};
-}
-
 void fill_reg(rg& r)
 {
     r.ctx().emplace<entt::dispatcher>();
 
     r.ctx().emplace<Window>(r);
     r.ctx().emplace<render::Renderer>();
+    r.ctx().emplace<game::World>();
     r.ctx().emplace<Clock>();
     r.ctx().emplace<input::InputRegister>(r);
 
@@ -75,6 +63,13 @@ void init_basic(rg& r)
     clock.start();
 }
 
+void init_game(rg& r)
+{
+    auto& world = r.ctx().get<game::World>();
+
+    world.init(r);
+}
+
 eperr<void> init_window(rg& r)
 {
     auto& window = r.ctx().get<Window>();
@@ -83,6 +78,23 @@ eperr<void> init_window(rg& r)
 
     TRY(window.init());
     TRY(window.create_window(basic.window_width, basic.window_height, basic.game_name.c_str()));
+
+    return {};
+}
+
+eperr<void> init(rg& r)
+{
+    fill_reg(r);
+
+    TRY(load_config(r));
+
+    init_basic(r);
+
+    init_game(r);
+
+    TRY(init_window(r));
+
+    TRY(init_renderer(r));
 
     return {};
 }

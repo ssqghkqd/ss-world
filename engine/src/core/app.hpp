@@ -15,10 +15,6 @@ class App
 {
   private:
     rg r_{};
-    bool init_failed_{ false };
-    std::string error_infor_{};
-
-    // if32 last_stat_time_{};
 
   public:
     App() = default;
@@ -28,11 +24,12 @@ class App
     App(App&&) = delete;
     App& operator=(App&&) = delete;
 
-    void init();
     i32 run();
-    void mainloop();
 
   private:
+    eperr<void> init();
+    void mainloop();
+    void shutdown();
 };
 
 } // namespace ss::core

@@ -7,12 +7,17 @@
 #pragma once
 
 #include <bgfx/bgfx.h>
+#include <bgfx/defines.h>
 
 #include "defs/cfg/render.hpp"
 #include "defs/error.hpp"
 #include "defs/event/input_state.hpp"
+#include "defs/event/window.hpp"
+#include "defs/game/render_data.hpp"
 #include "defs/render/vertex.hpp"
 #include "defs/type.hpp"
+#include "render/camera.hpp"
+#include "render/mesh_mag.hpp"
 
 namespace ss::render
 {
@@ -21,21 +26,29 @@ class Renderer
   private:
     defs::cfg::Render cfg_{};
 
-    bgfx::VertexBufferHandle vbh_{};
+    uptr<MeshMag> mesh_mag_{ std::make_unique<MeshMag>() };
+
+    MeshHandle block_mesh_{};
+    MeshHandle card_mesh_{};
+
     bgfx::ProgramHandle program_{};
 
-    defs::render::VertexLayout vert_lt_{};
+    bgfx::TextureHandle grass{};
+    bgfx::TextureHandle picture{};
 
-    bgfx::TextureHandle tex_{};
-    bgfx::UniformHandle tex_u_{};
+    bgfx::UniformHandle sampler{};
 
-    vec3 pos_{ 0.0f, 0.0f, 0.0f };
+    bgfx::SwapChain swapchain_{};
 
-    f32 dt_{};
-    f32 t_{};
+    uptr<Camera> cam_{ std::make_unique<Camera>() };
 
-    f32 pitch_{};
-    f32 yaw_{};
+    mat4 proj_{};
+
+    u32 width_{};
+    u32 height_{};
+
+    u64 state_{ BGFX_STATE_WRITE_RGB | BGFX_STATE_WRITE_A | BGFX_STATE_WRITE_Z
+                | BGFX_STATE_DEPTH_TEST_LESS | BGFX_STATE_CULL_CW };
 
   public:
     Renderer() = default;
@@ -47,10 +60,23 @@ class Renderer
 
     eperr<void> init(rg& r, const defs::cfg::Render& cfg);
 
-    void render(f32 t, f32 dt);
-    void frame();
+    void start_frame();
+    void render_frame(rg& r, const defs::game::RenderData& data, f32 t);
+    void end_frame();
+
+    void shutdown();
 
   private:
-    void handle_input(const defs::events::InputStateEvent& e);
+    void handle_window_resized(const defs::events::WindowResized& e);
+
+    void render_block(ivec3 pos, defs::game::BlockType id);
+
+    void render_blocks(const defs::game::RenderData& data);
+
+    void render_pic(f32 t);
+
+    void set_viewrect_and_proj();
+
+    void rebuild_swapchain();
 };
 } // namespace ss::render

@@ -3,6 +3,7 @@
 add_executable(${PROJECT_NAME})
 
 add_subdirectory(core)
+add_subdirectory(game)
 add_subdirectory(render)
 add_subdirectory(resources)
 add_subdirectory(thirdparty_impl)

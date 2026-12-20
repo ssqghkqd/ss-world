@@ -7,107 +7,132 @@
 #pragma once
 
 #include "defs/render/vertex.hpp"
-namespace ss
-{
-constexpr u32 white = 0xFFFFFFFF; // ABGR 全白
-// 生成一个矩形（两个三角形，共 6 个顶点，无索引）
-// 中心在 (cx, cy)，尺寸 w × h，位于 z 平面
-// 纹理完整铺满 [0,1] x [0,1]
-constexpr std::array<defs::render::Vertex, 6> make_rect(f32 cx, f32 cy, f32 z, f32 w, f32 h)
-{
-    const f32 halfW = w * 0.5f;
-    const f32 halfH = h * 0.5f;
 
-    const f32 left = cx - halfW;
-    const f32 right = cx + halfW;
-    const f32 bottom = cy - halfH;
-    const f32 top = cy + halfH;
-
-    return { {
-        // 第一个三角形：左下 -> 右下 -> 右上
-        { .x = left, .y = bottom, .z = z, .u = 0.0f, .v = 1.0f, .abgr = white },
-        { .x = right, .y = bottom, .z = z, .u = 1.0f, .v = 1.0f, .abgr = white },
-        { .x = right, .y = top, .z = z, .u = 1.0f, .v = 0.0f, .abgr = white },
-
-        // 第二个三角形：左下 -> 右上 -> 左上
-        { .x = left, .y = bottom, .z = z, .u = 0.0f, .v = 1.0f, .abgr = white },
-        { .x = right, .y = top, .z = z, .u = 1.0f, .v = 0.0f, .abgr = white },
-        { .x = left, .y = top, .z = z, .u = 0.0f, .v = 0.0f, .abgr = white },
-    } };
-}
-
-// 生成一个立方体（6 面 × 2 三角形 = 36 顶点，无索引）
-// 中心在 (cx, cy, cz)，边长 size
-// 每个面独立顶点，UV 铺满 [0,1] x [0,1]
-constexpr std::array<defs::render::Vertex, 36> make_cube(f32 cx, f32 cy, f32 cz, f32 size)
-{
-    const f32 h = size * 0.5f;
-
-    // 每个面：法线 n，面内横轴 a，面内纵轴 b
-    // 顶点 = center + n*h + (±a)*h + (±b)*h
-    struct Face
-    {
-        f32 nx, ny, nz; // 法线
-        f32 ax, ay, az; // 面内横轴（对应 U 方向）
-        f32 bx, by, bz; // 面内纵轴（对应 V 方向）
-    };
-
-    constexpr Face faces[6] = {
-    // +X：从 +X 外侧看，右是 -Z，上是 +Y
-    {  1, 0, 0,   0, 0,-1,   0, 1, 0 },
-    // -X：从 -X 外侧看，右是 +Z，上是 +Y
-    { -1, 0, 0,   0, 0, 1,   0, 1, 0 },
-    // +Y：从 +Y 上方看，右是 +X，上是 -Z
-    {  0, 1, 0,   1, 0, 0,   0, 0,-1 },
-    // -Y：从 -Y 下方看，右是 +X，上是 +Z
-    {  0,-1, 0,   1, 0, 0,   0, 0, 1 },
-    // +Z：从 +Z 外侧看，右是 +X，上是 +Y
-    {  0, 0, 1,   1, 0, 0,   0, 1, 0 },
-    // -Z：从 -Z 外侧看，右是 -X，上是 +Y
-    {  0, 0,-1,  -1, 0, 0,   0, 1, 0 },
-};
-
-    std::array<defs::render::Vertex, 36> out{};
-
-    for (int i = 0; i < 6; ++i)
-    {
-        const Face& f = faces[i];
-
-        // 四个角：(-a,-b) (+a,-b) (+a,+b) (-a,+b)
-        // UV 对应：(0,1) (1,1) (1,0) (0,0)
-        const f32 sign_u[4] = { -1, 1, 1, -1 };
-        const f32 sign_v[4] = { -1, -1, 1, 1 };
-        const f32 uv_u[4] = { 0, 1, 1, 0 };
-        const f32 uv_v[4] = { 1, 1, 0, 0 };
-
-        defs::render::Vertex corner[4]{};
-        for (int k = 0; k < 4; ++k)
-        {
-            corner[k] = {
-                .x = cx + f.nx * h + f.ax * (sign_u[k] * h) + f.bx * (sign_v[k] * h),
-                .y = cy + f.ny * h + f.ay * (sign_u[k] * h) + f.by * (sign_v[k] * h),
-                .z = cz + f.nz * h + f.az * (sign_u[k] * h) + f.bz * (sign_v[k] * h),
-                .u = uv_u[k],
-                .v = uv_v[k],
-                .abgr = white,
-            };
-        }
-
-        // 拆两个三角形：0-1-2, 0-2-3
-        out[i * 6 + 0] = corner[0];
-        out[i * 6 + 1] = corner[1];
-        out[i * 6 + 2] = corner[2];
-        out[i * 6 + 3] = corner[0];
-        out[i * 6 + 4] = corner[2];
-        out[i * 6 + 5] = corner[3];
-    }
-
-    return out;
-}
-} // namespace ss
 namespace ss::defs::render
 {
-constexpr auto rect_verts = make_rect(0.0f, 0.0f, 0.0f, 1.0f, 1.0f);
-constexpr auto cube_verts = make_cube(0.0f, 0.0f, 0.0f, 1.0f);
+
+struct BlockMesh
+{
+    std::array<defs::render::Vertex, 24> verts{};        // 6 面 × 4 顶点
+    std::array<defs::render::VertexIndex, 36> indices{}; // 6 面 × 2 三角形 × 3
+};
+
+struct CardMesh
+{
+    std::array<defs::render::Vertex, 8> verts{};
+    std::array<defs::render::VertexIndex, 12> indices{};
+};
+
+namespace details
+{
+constexpr u32 white = 0xFFFFFFFF; // ABGR 全白
+// 以 (x,y,z) 为中心、棱长为 size 生成立方体
+constexpr BlockMesh make_block(f32 cx, f32 cy, f32 cz, f32 size)
+{
+    BlockMesh mesh{};
+    const f32 h = size * 0.5f;       // 半棱长
+    const f32 c[3] = { cx, cy, cz }; // 中心
+
+    // 每个面四个角在 (t,b) 平面上的符号，顺序 0→1→2→3 为逆时针
+    const f32 su[4] = { -1.0f, +1.0f, +1.0f, -1.0f };
+    const f32 sv[4] = { -1.0f, -1.0f, +1.0f, +1.0f };
+    // 对应 uv
+    const f32 suv[4][2] = { { 0, 0 }, { 1, 0 }, { 1, 1 }, { 0, 1 } };
+
+    u32 vi = 0;
+    u32 ii = 0;
+
+    for (u32 axis = 0; axis < 3; ++axis)
+    {                               // 0=X, 1=Y, 2=Z
+        for (u32 side = 0; side < 2; ++side)
+        {                           // 0=+面, 1=-面
+            const f32 sign = (side == 0) ? 1.0f : -1.0f;
+
+            // 构造正交基 (n, t, b)，满足 t × b = n
+            f32 n[3] = { 0, 0, 0 }; // 法线方向
+            f32 t[3] = { 0, 0, 0 }; // 切向（u 方向）
+            f32 b[3] = { 0, 0, 0 }; // 副切向（v 方向）
+            n[axis] = sign;
+            t[(axis + 1) % 3] = sign;
+            b[(axis + 2) % 3] = 1.0f;
+            // 因为 (e_{a+1} × e_{a+2}) = e_a，所以 t × b 恒等于 n，
+            // 顶点按 0→1→2 排列时叉积指向 (+n)，即为逆时针朝外。
+
+            for (u32 k = 0; k < 4; ++k)
+            {
+                auto& vert = mesh.verts[vi + k];
+                vert.x = c[0] + (h * (n[0] + su[k] * t[0] + sv[k] * b[0]));
+                vert.y = c[1] + (h * (n[1] + su[k] * t[1] + sv[k] * b[1]));
+                vert.z = c[2] + (h * (n[2] + su[k] * t[2] + sv[k] * b[2]));
+                vert.u = suv[k][0];
+                vert.v = suv[k][1];
+
+                vert.abgr = white;
+            }
+
+            // 一个四边形拆成两个三角形
+            const u16 local[6] = { 0, 1, 2, 0, 2, 3 };
+            for (u32 k = 0; k < 6; ++k)
+            {
+                mesh.indices[ii + k] = vi + local[k];
+            }
+
+            vi += 4; // 每面 4 个顶点 → 6 面共 24
+            ii += 6; // 每面 6 个索引 → 6 面共 36
+        }
+    }
+    return mesh;
+}
+
+// (cx,cy) 为中心、size × size 的方形薄片，厚度 thickness 沿 Z 居中
+// 即 z ∈ [-thickness/2, +thickness/2]
+// 正反两面法线都朝外，两侧看纹理都正立不镜像
+constexpr CardMesh make_card(f32 cx, f32 cy, f32 size, f32 thickness = 0.001f)
+{
+    CardMesh mesh{};
+    const f32 h = size * 0.5f;
+    const f32 hz = thickness * 0.5f;
+
+    // 四个角在面内的符号，0→1→2→3 逆时针
+    const f32 su[4] = { -1.0f, +1.0f, +1.0f, -1.0f };
+    const f32 sv[4] = { -1.0f, -1.0f, +1.0f, +1.0f };
+    const f32 suv[4][2] = { { 0, 0 }, { 1, 0 }, { 1, 1 }, { 0, 1 } };
+
+    u32 vi = 0;
+    u32 ii = 0;
+
+    for (u32 side = 0; side < 2; ++side)
+    {
+        // side 0 = 正面(+Z)，side 1 = 背面(-Z)
+        const f32 sign = (side == 0) ? 1.0f : -1.0f; // 面朝向 / z 偏移方向
+        const f32 ux = sign;                         // u 轴方向：+X / -X
+
+        for (u32 k = 0; k < 4; ++k)
+        {
+            Vertex& v = mesh.verts[vi + k];
+            v.x = cx + (su[k] * h * ux);             // 背面 x 取反，u 沿 -X
+            v.y = cy + (sv[k] * h);
+            v.z = sign * hz;
+            v.u = suv[k][0];
+            v.v = suv[k][1];
+
+            v.abgr = white;
+        }
+
+        const u16 local[6] = { 0, 1,2, 0, 2, 3 };
+        for (u32 k = 0; k < 6; ++k)
+        {
+            mesh.indices[ii + k] = vi + local[k];
+        }
+
+        vi += 4; // 8
+        ii += 6; // 12
+    }
+    return mesh;
+}
+} // namespace details
+
+inline constexpr auto BLOCK_VERT_DATA = details::make_block(0.5f, 0.5f, 0.5f, 1.0f);
+inline constexpr auto CARD_VERT_DATA = details::make_card(0.5f, 0.5f, 1.0f);
 
 } // namespace ss::defs::render

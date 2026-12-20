@@ -10,4 +10,10 @@ namespace ss::defs::events
 struct WindowClose
 {
 };
+
+struct WindowResized
+{
+    i32 width{};
+    i32 heitght{};
+};
 } // namespace ss::defs::events

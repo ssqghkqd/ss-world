@@ -8,7 +8,6 @@
 
 int main()
 {
-    ss::core::App app;
-    app.init();
+    ss::core::App app{};
     return app.run();
 }
