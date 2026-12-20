@@ -11,6 +11,9 @@
 #include "defs/log.hpp"
 #include "utils/file_utils.hpp"
 
+#include <miniaudio/extras/decoders/libopus/miniaudio_libopus.h>
+#include <miniaudio/extras/decoders/libvorbis/miniaudio_libvorbis.h>
+
 namespace ss::res
 {
 
@@ -22,11 +25,29 @@ void AudioMag::shutdown()
         ma_sound_uninit(sound);
     }
     ma_engine_uninit(&engine_);
+    ma_resource_manager_uninit(&rm_);
 }
 
 eperr<void> AudioMag::init()
 {
-    const ma_result result = ma_engine_init(nullptr, &engine_);
+    custom_backends_[0] = ma_decoding_backend_libopus;
+    custom_backends_[1] = ma_decoding_backend_libvorbis;
+
+    // 1. 配 resource manager
+    ma_resource_manager_config rm_config = ma_resource_manager_config_init();
+    rm_config.ppCustomDecodingBackendVTables = custom_backends_.data();
+    rm_config.customDecodingBackendCount = custom_backends_.size();
+    rm_config.pCustomDecodingBackendUserData = nullptr;
+
+    if (ma_resource_manager_init(&rm_config, &rm_) != MA_SUCCESS)
+    {
+        RET_ERR("ma音频管理器初始化失败");
+    }
+
+    auto config = ma_engine_config_init();
+    config.pResourceManager = &rm_;
+
+    const ma_result result = ma_engine_init(&config, &engine_);
     if (result != MA_SUCCESS)
     {
         RET_ERR("音频引擎加载失败");

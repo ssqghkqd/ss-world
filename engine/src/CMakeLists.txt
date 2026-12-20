@@ -18,7 +18,7 @@ target_sources(${PROJECT_NAME}
 # 包含目录
 target_include_directories(${PROJECT_NAME} PRIVATE
         $<BUILD_INTERFACE:${CMAKE_SOURCE_DIR}/src>
-        # $<BUILD_INTERFACE:${CMAKE_SOURCE_DIR}/thirdparty>
+        $<BUILD_INTERFACE:${CMAKE_SOURCE_DIR}/thirdparty>
 )
 
 # 编译器配置
@@ -39,6 +39,7 @@ target_link_libraries(${PROJECT_NAME} PRIVATE
         spdlog::spdlog
         EnTT::EnTT
         miniaudio
+        vorbisfile vorbis ogg opusfile opus
 
         bx
         bimg

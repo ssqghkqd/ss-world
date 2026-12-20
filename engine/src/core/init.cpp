@@ -90,8 +90,8 @@ eperr<void> init_audio(rg& r)
 
     TRY(audio.init());
 
-    const auto h = TRY(audio.load_sound("audio/identity.mp3"));
-    audio.play_sound(h, 15.0f);
+    const auto h = TRY(audio.load_sound("audio/internet-overdose.opus"));
+    audio.play_sound(h, 5.0f);
     return {};
 }
 

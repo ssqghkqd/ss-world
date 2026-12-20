@@ -8,6 +8,7 @@
 
 #include <cstddef>
 #include <filesystem>
+
 #include <miniaudio/miniaudio.h>
 
 #include <list>
@@ -24,11 +25,13 @@ using SoundHandle = size_t;
 class AudioMag
 {
   private:
+    std::array<ma_decoding_backend_vtable*, 2> custom_backends_{}; // opus+ogg
+    ma_resource_manager rm_{};
     ma_engine engine_{};
     std::vector<ma_sound*> sounds_{};
     std::list<ma_sound*> active_sounds_{};
 
-    f32 master_volume_ = 0.05f;
+    f32 master_volume_ = 0.01f;
     f32 sfx_volume_ = 1.0f;
 
   public:
