@@ -15,6 +15,7 @@
 
 #include "game/world.hpp"
 #include "render/renderer.hpp"
+#include "resources/audio_mag.hpp"
 
 namespace ss::core
 {
@@ -45,6 +46,7 @@ void App::mainloop()
     auto& clock = r_.ctx().get<Clock>();
     auto& render = r_.ctx().get<render::Renderer>();
     auto& world = r_.ctx().get<game::World>();
+    auto& audiom = r_.ctx().get<res::AudioMag>();
 
     clock.start();
 
@@ -60,6 +62,8 @@ void App::mainloop()
         render.render_frame(r_, world.get_render_data());
 
         render.end_frame();
+
+        audiom.clean_sound(sc<f32>(clock.dt()));
     }
 }
 

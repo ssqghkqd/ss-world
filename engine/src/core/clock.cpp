@@ -37,7 +37,7 @@ void Clock::update_fps(const GameClock::time_point& now)
     {
         return;
     }
-    if (std::chrono::duration<f32>(now - last_fps_time_).count() >= 1.0f)
+    if (std::chrono::duration<f64>(now - last_fps_time_).count() >= 1.0f)
     {
         LG_DEBUG("fps: {}", fps_);
         fps_ = 0;

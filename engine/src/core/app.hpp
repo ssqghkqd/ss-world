@@ -5,8 +5,6 @@
 //
 
 #pragma once
-#include <string>
-
 #include "defs/type.hpp"
 
 namespace ss::core

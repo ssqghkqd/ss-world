@@ -22,7 +22,11 @@ Diagnostics:
       'cppcoreguidelines-pro-bounds-pointer-arithmetic',
       'readability-implicit-bool-conversion',
       'cppcoreguidelines-pro-bounds-avoid-unchecked-container-access',
-      'misc-use-anonymous-namespace'
+      'misc-use-anonymous-namespace',
+      'cppcoreguidelines-no-malloc',
+      'cppcoreguidelines-owning-memory',
+      'cppcoreguidelines-avoid-goto',
+      'misc-static-assert' # 经常误报
     ]
 
 

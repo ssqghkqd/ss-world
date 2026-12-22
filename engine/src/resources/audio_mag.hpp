@@ -7,21 +7,18 @@
 #pragma once
 
 #include <cstddef>
-#include <filesystem>
-
-#include <miniaudio/miniaudio.h>
-
 #include <list>
 #include <string>
-#include <unordered_map>
+
+#include <miniaudio/miniaudio.h>
 
 #include "defs/error.hpp"
 #include "defs/type.hpp"
 
 namespace ss::res
 {
-
 using SoundHandle = size_t;
+
 class AudioMag
 {
   private:
@@ -34,6 +31,8 @@ class AudioMag
     f32 master_volume_ = 0.01f;
     f32 sfx_volume_ = 1.0f;
 
+    f32 clean_time_{}; // 距离上次清理的时间间隔
+
   public:
     AudioMag() = default;
     ~AudioMag() = default;
@@ -45,8 +44,7 @@ class AudioMag
     eperr<void> init();
     eperr<SoundHandle> load_sound(const std::string& path);
     eperr<void> play_sound(SoundHandle h, f32 volume) noexcept;
-    void clean_sound();
-
+    void clean_sound(f32 dt);
     void shutdown();
 
   private:
