@@ -9,13 +9,13 @@
 #include <string>
 #include <utility>
 
-#include "utils/log/log_marco.hpp"
+#include "defs/log.hpp"
 
 class ScopeTimer
 {
   private:
-    std::string name_{};
-    std::chrono::time_point<std::chrono::high_resolution_clock> start_{};
+    std::string name_{ "untitled" };
+    std::chrono::time_point<std::chrono::steady_clock> start_{};
 
   public:
     ScopeTimer(const ScopeTimer&) = delete;
@@ -23,20 +23,20 @@ class ScopeTimer
     ScopeTimer& operator=(const ScopeTimer&) = delete;
     ScopeTimer& operator=(ScopeTimer&&) = delete;
 
-    explicit ScopeTimer(std::string name)
-        : name_(std::move(name)),
-          start_(std::chrono::high_resolution_clock::now())
+    explicit ScopeTimer(std::string name) :
+        name_(std::move(name)), start_(std::chrono::steady_clock::now())
+    {
+    }
+
+    ScopeTimer() : start_(std::chrono::steady_clock::now())
     {
     }
 
     ~ScopeTimer()
     {
-        const auto end = std::chrono::high_resolution_clock::now();
-        const auto duration
-            = std::chrono::duration_cast<std::chrono::microseconds>(
-                end - start_
-            );
-        SSLOG_DEBUG("{}: {}us", name_, duration.count());
+        const auto end = std::chrono::steady_clock::now();
+        const auto duration = std::chrono::duration_cast<std::chrono::milliseconds>(end - start_);
+        LG_DEBUG("{}: {}ms", name_, duration.count());
     }
 
   private:

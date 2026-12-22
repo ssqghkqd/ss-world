@@ -13,7 +13,7 @@
 
 namespace ss::core
 {
-using GameClock = std::chrono::high_resolution_clock;
+using GameClock = std::chrono::steady_clock;
 
 void Clock::start()
 {

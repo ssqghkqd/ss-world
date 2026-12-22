@@ -14,14 +14,13 @@ namespace ss::core
 class Clock
 {
   private:
-    std::chrono::high_resolution_clock::time_point
-        start_time_{}; // 程序启动的绝对时间
-    std::chrono::high_resolution_clock::time_point last_frame_time_{};
+    std::chrono::steady_clock::time_point start_time_{}; // 程序启动的绝对时间
+    std::chrono::steady_clock::time_point last_frame_time_{};
     f64 dt_{ 0.0 };
     f64 t_{ 0.0 };
 
     u32 fps_{};
-    std::chrono::high_resolution_clock::time_point last_fps_time_{};
+    std::chrono::steady_clock::time_point last_fps_time_{};
 
   public:
     Clock() = default;
@@ -43,6 +42,6 @@ class Clock
     }
 
   private:
-    void update_fps(const std::chrono::high_resolution_clock::time_point& now);
+    void update_fps(const std::chrono::steady_clock::time_point& now);
 };
 } // namespace ss::core

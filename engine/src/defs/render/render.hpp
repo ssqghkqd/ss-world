@@ -56,7 +56,7 @@ namespace details
 {
 inline constexpr u32 white = 0xFFFFFFFF; // ABGR 全白
 // 以 (x,y,z) 为中心、棱长为 size 生成立方体
-constexpr BlockMesh make_block(f32 cx, f32 cy, f32 cz, f32 size)
+consteval BlockMesh make_block(f32 cx, f32 cy, f32 cz, f32 size)
 {
     BlockMesh mesh{};
     const f32 h = size * 0.5f;       // 半棱长
@@ -116,7 +116,7 @@ constexpr BlockMesh make_block(f32 cx, f32 cy, f32 cz, f32 size)
 // (cx,cy) 为中心、size × size 的方形薄片，厚度 thickness 沿 Z 居中
 // 即 z ∈ [-thickness/2, +thickness/2]
 // 正反两面法线都朝外，两侧看纹理都正立不镜像
-constexpr CardMesh make_card(f32 cx, f32 cy, f32 size, f32 thickness = 0.001f)
+consteval CardMesh make_card(f32 cx, f32 cy, f32 size, f32 thickness = 0.001f)
 {
     CardMesh mesh{};
     const f32 h = size * 0.5f;
@@ -170,7 +170,6 @@ inline constexpr auto BG_COLOR = 0x78A7FFFF;
 inline constexpr auto VS_PATH = "shaders/vs.bin";
 inline constexpr auto FS_PATH = "shaders/fs.bin";
 
-
 enum class WindowType : u8
 {
     WAYLAND,
@@ -195,6 +194,5 @@ struct Init
     u32 width{};
     u32 height{};
 };
-
 
 } // namespace ss::defs::render

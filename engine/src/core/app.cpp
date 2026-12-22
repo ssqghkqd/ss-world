@@ -16,6 +16,7 @@
 #include "game/world.hpp"
 #include "render/renderer.hpp"
 #include "resources/audio_mag.hpp"
+#include "utils/scope_timer.hpp"
 
 namespace ss::core
 {
