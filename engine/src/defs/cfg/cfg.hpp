@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// engine/src/defs/cfg/basic.hpp
+// engine/src/defs/cfg/cfg.hpp
 // Copyright (C) 2025-2026 ss
 //
 
@@ -13,8 +13,5 @@ struct Basic
     std::string game_name{};
     u32 window_width{};
     u32 window_height{};
-
-
-
 };
 } // namespace ss::defs::cfg

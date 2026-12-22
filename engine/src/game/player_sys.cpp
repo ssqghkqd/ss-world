@@ -1,31 +1,34 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+//
+// engine/src/game/player_sys.cpp
+// Copyright (C) 2025-2026 ss
+//
+
 #include "game/player_sys.hpp"
 
 #include <entt/entity/fwd.hpp>
 #include <entt/signal/fwd.hpp>
 
-#include "defs/event/input_state.hpp"
-#include "defs/game/appointment.hpp"
-#include "defs/game/comp/player.hpp"
-#include "defs/game/comp/tag.hpp"
-#include "defs/game/coord.hpp"
-#include "defs/log.hpp"
+#include "defs/event/event.hpp"
+#include "defs/game/comp.hpp"
+#include "defs/game/game.hpp"
+
 #include "utils/maths.hpp"
 
 namespace ss::game::player_sys
 {
-constexpr f32 sensitivity = 0.002f;
 
-void create_player(rg& r)
+static void create_player(rg& r)
 {
     auto p = r.create();
     r.emplace<defs::game::comp::PlayerTag>(p);
     r.emplace<defs::game::comp::Transform>(p);
     auto& vc = r.emplace<defs::game::comp::Velocity>(p);
 
-    vc.v = 10.0f; // TODO 硬编码
+    vc.v = defs::game::PLAYER_MOVE_SPEED; // TODO 硬编码
 }
 
-void handle_input_to_player_move(rg& r, const defs::events::InputStateEvent& e)
+static void handle_input_to_player_move(rg& r, const defs::events::InputStateEvent& e)
 {
     auto p = defs::game::find_player(r);
     auto& tf = r.get<defs::game::comp::Transform>(p);
@@ -34,8 +37,8 @@ void handle_input_to_player_move(rg& r, const defs::events::InputStateEvent& e)
     auto& yaw = tf.yaw;
     auto& pitch = tf.pitch;
 
-    yaw -= e.dx * sensitivity;
-    pitch -= e.dy * sensitivity;
+    yaw -= e.dx * defs::game::MOUSE_SENSITIVITY;
+    pitch -= e.dy * defs::game::MOUSE_SENSITIVITY;
 
     pitch = utils::maths::normalize_pitch(pitch);
     yaw = utils::maths::normalize_yaw(yaw);
@@ -83,14 +86,14 @@ void handle_input_to_player_move(rg& r, const defs::events::InputStateEvent& e)
     vc.dir = dir;
 }
 
-void register_player(rg& r)
+static void register_player(rg& r)
 {
     auto& dp = r.ctx().get<entt::dispatcher>();
     dp.sink<defs::events::InputStateEvent>().connect<&handle_input_to_player_move>(r);
     // 这里传递的是第一个参数
 }
 
-void update_player_move(rg& r, f32 dt)
+static void update_player_move(rg& r, f32 dt)
 {
     auto p = defs::game::find_player(r);
     auto& tf = r.get<defs::game::comp::Transform>(p);

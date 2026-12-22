@@ -1,9 +1,16 @@
-#pragma once
+// SPDX-License-Identifier: GPL-3.0-or-later
+//
+// engine/src/render/texture_mag.hpp
+// Copyright (C) 2025-2026 ss
+//
 
-#include "defs/game/block.hpp"
+#pragma once
+#include <unordered_map>
 
 #include <bgfx/bgfx.h>
-#include <unordered_map>
+
+#include "defs/game/game.hpp"
+
 namespace ss::render
 {
 class TextureMag

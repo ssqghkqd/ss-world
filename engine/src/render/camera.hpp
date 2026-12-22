@@ -1,3 +1,9 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+//
+// engine/src/render/camera.hpp
+// Copyright (C) 2025-2026 ss
+//
+
 #pragma once
 
 namespace ss::render

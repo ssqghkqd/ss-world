@@ -10,13 +10,13 @@
 #include <bgfx/defines.h>
 #include <memory>
 
-#include "defs/cfg/render.hpp"
+#include "defs/cfg/cfg.hpp"
 #include "defs/error.hpp"
-#include "defs/event/input_state.hpp"
-#include "defs/event/window.hpp"
-#include "defs/game/render_data.hpp"
-#include "defs/render/vertex.hpp"
+#include "defs/event/event.hpp"
+#include "defs/game/game.hpp"
+#include "defs/render/render.hpp"
 #include "defs/type.hpp"
+
 #include "render/camera.hpp"
 #include "render/mesh_mag.hpp"
 #include "render/texture_mag.hpp"
@@ -26,8 +26,6 @@ namespace ss::render
 class Renderer
 {
   private:
-    defs::cfg::Render cfg_{};
-
     uptr<MeshMag> mesh_mag_{ std::make_unique<MeshMag>() };
     uptr<TextureMag> tex_mag_{ std::make_unique<TextureMag>() };
 
@@ -58,7 +56,7 @@ class Renderer
     Renderer(Renderer&&) = delete;
     Renderer& operator=(Renderer&&) = delete;
 
-    eperr<void> init(rg& r, const defs::cfg::Render& cfg);
+    eperr<void> init(const defs::render::Init& cfg);
 
     void start_frame();
     void render_frame(rg& r, const defs::game::RenderData& data);

@@ -1,9 +1,13 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+//
+// engine/src/render/camera.cpp
+// Copyright (C) 2025-2026 ss
+//
+
 #include "render/camera.hpp"
 
-#include "defs/constant.hpp"
-#include "defs/game/appointment.hpp"
-#include "defs/game/comp/player.hpp"
-#include <cassert>
+#include "defs/game/comp.hpp"
+#include "defs/game/game.hpp"
 
 namespace ss::render
 {

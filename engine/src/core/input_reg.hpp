@@ -5,7 +5,7 @@
 //
 
 #pragma once
-#include "defs/event/input_state.hpp"
+#include "defs/event/event.hpp"
 #include "defs/type.hpp"
 namespace ss::core::input
 {

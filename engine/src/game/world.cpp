@@ -1,10 +1,17 @@
-#include "defs/game/block.hpp"
-#include "defs/game/coord.hpp"
-#include "defs/game/render_data.hpp"
-#include "game/player_sys.hpp"
+// SPDX-License-Identifier: GPL-3.0-or-later
+//
+// engine/src/game/world.cpp
+// Copyright (C) 2025-2026 ss
+//
+
 #include "game/world.hpp"
+
 #include <cstddef>
 #include <mdspan>
+
+#include "defs/game/game.hpp"
+
+#include "game/player_sys.hpp"
 
 namespace ss::game
 {

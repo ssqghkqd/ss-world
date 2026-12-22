@@ -72,7 +72,7 @@ namespace ss::defs::error::macro // 并不是为了命名空间 纯粹分隔一�
 #define RET_ERR(text)                                                                              \
     do                                                                                             \
     {                                                                                              \
-        ss::debug::break_point();                                                                  \
+        ss::debug::break_point(text);                                                       \
         return _MAKE_EP(err{ (text) });                                                            \
     } while (0)
 } // namespace ss::defs::error::macro

@@ -6,10 +6,10 @@
 
 #include "core/window.hpp"
 
-#include <SDL3/SDL_events.h>
 #include <string_view>
 
 #include <SDL3/SDL.h>
+#include <SDL3/SDL_events.h>
 #include <SDL3/SDL_init.h>
 #include <SDL3/SDL_keyboard.h>
 #include <SDL3/SDL_oldnames.h>
@@ -18,20 +18,19 @@
 
 #include <entt/fwd.hpp>
 
-#include "defs/cfg/render.hpp"
 #include "defs/error.hpp"
-#include "defs/event/input_state.hpp"
-#include "defs/event/window.hpp"
+#include "defs/event/event.hpp"
 #include "defs/func.hpp"
 #include "defs/input/key_code.hpp"
 #include "defs/log.hpp"
+#include "defs/render/render.hpp"
 
 namespace ss::core
 {
 using ss::defs::ButtonCode;
 
-using ss::defs::cfg::render::PlatformData;
-using ss::defs::cfg::render::WindowType;
+using ss::defs::render::PlatformData;
+using ss::defs::render::WindowType;
 
 Window::Window(rg& r) : r_(r)
 {
@@ -94,7 +93,7 @@ void Window::broadcast_input() const
 
     // key
     i32 numkeys{};
-    const auto key_state = SDL_GetKeyboardState(&numkeys);
+    const auto* const key_state = SDL_GetKeyboardState(&numkeys);
     static_assert(defs::KeyCount <= SDL_SCANCODE_COUNT, "KeyCount exceeds SDL scancode range");
     for (u32 i = 0; i < defs::KeyCount; ++i)
     {
@@ -113,6 +112,7 @@ void Window::broadcast_input() const
 
     f32 dx{};
     f32 dy{};
+
     SDL_GetRelativeMouseState(&dx, &dy);
     current_state.dx = dx;
     current_state.dy = dy;
@@ -152,7 +152,9 @@ void Window::poll_events()
             }
             break;
         case SDL_EVENT_WINDOW_RESIZED:
-            dp.trigger(defs::events::WindowResized{ .width=e.window.data1, .heitght=e.window.data2 });
+            dp.trigger(
+                defs::events::WindowResized{ .width = e.window.data1, .heitght = e.window.data2 }
+            );
         default:
             break;
         }

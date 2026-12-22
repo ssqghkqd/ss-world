@@ -21,26 +21,24 @@
 #include <glm/gtc/type_ptr.hpp>
 #include <glm/trigonometric.hpp>
 
-#include "defs/cfg/render.hpp"
+#include "defs/cfg/cfg.hpp"
 #include "defs/error.hpp"
-#include "defs/event/window.hpp"
-#include "defs/game/block.hpp"
-#include "defs/game/coord.hpp"
+#include "defs/event/event.hpp"
+#include "defs/game/game.hpp"
+#include "defs/render/render.hpp"
 
-#include "defs/render/const.hpp"
-#include "defs/render/shape.hpp"
-
-#include "defs/render/vertex.hpp"
 #include "utils/file_utils.hpp"
 #include "utils/maths.hpp"
 
-namespace ss
+namespace ss::render
 {
-eperr<bgfx::ProgramHandle> load_program(const defs::cfg::Render& cfg)
-{
-    const auto vs = TRY(utils::file_utils::read_file_to_bytes(cfg.vs_path));
+using defs::render::WindowType;
 
-    const auto fs = TRY(utils::file_utils::read_file_to_bytes(cfg.fs_path));
+static eperr<bgfx::ProgramHandle> load_program()
+{
+    const auto vs = TRY(utils::file_utils::read_file_to_bytes(defs::render::VS_PATH));
+
+    const auto fs = TRY(utils::file_utils::read_file_to_bytes(defs::render::FS_PATH));
 
     const bgfx::Memory* vc_mem = bgfx::copy(vs.data(), vs.size());
     const bgfx::Memory* fc_mem = bgfx::copy(fs.data(), fs.size());
@@ -51,20 +49,10 @@ eperr<bgfx::ProgramHandle> load_program(const defs::cfg::Render& cfg)
     return bgfx::createProgram(vsh, fsh, true); // true 表示 destroy shader handles
 }
 
-} // namespace ss
-
-namespace ss::render
+eperr<void> Renderer::init(const defs::render::Init& cfg)
 {
-
-using defs::cfg::render::WindowType;
-
-eperr<void> Renderer::init(rg& r, const defs::cfg::Render& cfg)
-{
-    cfg_ = cfg;
-
-    const auto& pd = cfg_.pd;
-    width_ = cfg_.width;
-    height_ = cfg_.height;
+    assert(cfg.r != nullptr);
+    const auto& pd = cfg.pd;
 
     bgfx::PlatformData bpd{};
     switch (pd.type)
@@ -81,8 +69,8 @@ eperr<void> Renderer::init(rg& r, const defs::cfg::Render& cfg)
 
     bgfx::SwapChain swapchain{};
 
-    swapchain.ndt = cfg.pd.native_display_type;
-    swapchain.nwh = cfg.pd.native_window_handle;
+    swapchain.ndt = pd.native_display_type;
+    swapchain.nwh = pd.native_window_handle;
     swapchain.width = width_;
     swapchain.height = height_;
     swapchain.formatDepthStencil = bgfx::TextureFormat::D24S8; // 打开深度缓冲区！！设置24位精度
@@ -115,13 +103,13 @@ eperr<void> Renderer::init(rg& r, const defs::cfg::Render& cfg)
         defs::render::CARD_VERT_DATA.verts, defs::render::CARD_VERT_DATA.indices
     );
 
-    program_ = TRY(load_program(cfg));
+    program_ = TRY(load_program());
 
     TRY(bind_blocks_texture());
 
     sampler = bgfx::createUniform("s_tex", bgfx::UniformType::Sampler);
 
-    auto& dp = r.ctx().get<entt::dispatcher>();
+    auto& dp = cfg.r->ctx().get<entt::dispatcher>();
     dp.sink<defs::events::WindowResized>().connect<&Renderer::handle_window_resized>(this);
 
     set_viewrect_and_proj();
@@ -137,8 +125,6 @@ void Renderer::render_frame(rg& r, const defs::game::RenderData& data)
 {
     cam_->camera_follow_player(r);
 
-    const auto& bg = cfg_.bg_color;
-
     const vec3 front = utils::maths::pitch_yaw_2_front(cam_->pitch, cam_->yaw);
 
     const auto view = glm::lookAt(cam_->pos, cam_->pos + front, defs::game::UP);
@@ -147,7 +133,7 @@ void Renderer::render_frame(rg& r, const defs::game::RenderData& data)
 
     bgfx::setViewTransform(0, glm::value_ptr(view), glm::value_ptr(proj_));
 
-    bgfx::setViewClear(0, BGFX_CLEAR_COLOR | BGFX_CLEAR_DEPTH, bg, 1.0f, 0);
+    bgfx::setViewClear(0, BGFX_CLEAR_COLOR | BGFX_CLEAR_DEPTH, defs::render::BG_COLOR, 1.0f, 0);
 
     render_blocks(data);
     bgfx::touch(0);

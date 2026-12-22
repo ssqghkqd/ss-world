@@ -6,15 +6,15 @@
 
 #include "core/init.hpp"
 
-#include "clock.hpp"
+#include "core/clock.hpp"
 #include "core/input_reg.hpp"
 #include "core/window.hpp"
-#include "defs/cfg/render.hpp"
+
+#include "defs/cfg/cfg.hpp"
 #include "defs/constant.hpp"
 #include "defs/error.hpp"
-#include "defs/func.hpp"
 #include "defs/type.hpp"
-#include "game/player_sys.hpp"
+
 #include "game/world.hpp"
 #include "render/renderer.hpp"
 #include "resources/audio_mag.hpp"
@@ -40,7 +40,6 @@ eperr<void> load_config(rg& r)
 {
     auto& cfgm = r.ctx().get<res::CfgMag>();
     TRY(cfgm.load_basic(defs::reference::cfg_basic_path));
-    TRY(cfgm.load_render(defs::reference::cfg_render_path));
     return {};
 }
 
@@ -48,14 +47,19 @@ eperr<void> init_renderer(rg& r)
 {
     auto& render = r.ctx().get<render::Renderer>();
     auto& window = r.ctx().get<Window>();
-
-    auto cfg_render = r.ctx().get<res::CfgMag>().get_render();
+    auto& cfgm = r.ctx().get<res::CfgMag>();
 
     const auto pd = TRY(window.get_platform_window_data());
+    const auto basic = cfgm.get_basic();
 
-    cfg_render.pd = pd;
-
-    TRY(render.init(r, cfg_render));
+    TRY(render.init(
+        {
+            .r = &r,
+            .pd = pd,
+            .width = basic.window_width,
+            .height = basic.window_height,
+        }
+    ));
     return {};
 }
 
@@ -91,7 +95,7 @@ eperr<void> init_audio(rg& r)
     TRY(audio.init());
 
     const auto h = TRY(audio.load_sound("audio/internet-overdose.opus"));
-    audio.play_sound(h, 5.0f);
+    TRY(audio.play_sound(h, 5.0f));
     return {};
 }
 

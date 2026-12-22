@@ -1,3 +1,9 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+//
+// engine/src/render/texture_mag.cpp
+// Copyright (C) 2025-2026 ss
+//
+
 #include "defs/error.hpp"
 #include "render/texture_mag.hpp"
 #include "utils/file_utils.hpp"

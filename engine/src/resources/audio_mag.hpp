@@ -44,7 +44,7 @@ class AudioMag
 
     eperr<void> init();
     eperr<SoundHandle> load_sound(const std::string& path);
-    void play_sound(SoundHandle h, f32 volume) noexcept;
+    eperr<void> play_sound(SoundHandle h, f32 volume) noexcept;
     void clean_sound();
 
     void shutdown();

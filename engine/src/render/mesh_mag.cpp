@@ -1,6 +1,15 @@
-#include "defs/render/vertex.hpp"
+// SPDX-License-Identifier: GPL-3.0-or-later
+//
+// engine/src/render/mesh_mag.cpp
+// Copyright (C) 2025-2026 ss
+//
+
 #include "render/mesh_mag.hpp"
+
 #include <bgfx/bgfx.h>
+
+
+#include "defs/render/render.hpp"
 
 namespace ss::render
 {

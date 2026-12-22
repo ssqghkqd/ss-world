@@ -1,15 +1,44 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// engine/src/defs/render/shape.hpp
+// engine/src/defs/render/render.hpp
 // Copyright (C) 2025-2026 ss
 //
 
 #pragma once
 
-#include "defs/render/vertex.hpp"
-
+#include <bgfx/bgfx.h>
 namespace ss::defs::render
 {
+struct Vertex
+{
+    // 顶点坐标
+    f32 x{};
+    f32 y{};
+    f32 z{};
+
+    // 纹理
+    f32 u{};
+    f32 v{};
+
+    // 颜色
+    u32 abgr{};
+};
+
+using VertexIndex = u16; // 一定是u16
+
+struct VertexLayout
+{
+    bgfx::VertexLayout vert_layout{};
+
+    void init()
+    {
+        vert_layout.begin()
+            .add(bgfx::Attrib::Position, 3, bgfx::AttribType::Float)
+            .add(bgfx::Attrib::TexCoord0, 2, bgfx::AttribType::Float)
+            .add(bgfx::Attrib::Color0, 4, bgfx::AttribType::Uint8, true)
+            .end();
+    };
+};
 
 struct BlockMesh
 {
@@ -25,7 +54,7 @@ struct CardMesh
 
 namespace details
 {
-constexpr u32 white = 0xFFFFFFFF; // ABGR 全白
+inline constexpr u32 white = 0xFFFFFFFF; // ABGR 全白
 // 以 (x,y,z) 为中心、棱长为 size 生成立方体
 constexpr BlockMesh make_block(f32 cx, f32 cy, f32 cz, f32 size)
 {
@@ -119,7 +148,7 @@ constexpr CardMesh make_card(f32 cx, f32 cy, f32 size, f32 thickness = 0.001f)
             v.abgr = white;
         }
 
-        const u16 local[6] = { 0, 1,2, 0, 2, 3 };
+        const u16 local[6] = { 0, 1, 2, 0, 2, 3 };
         for (u32 k = 0; k < 6; ++k)
         {
             mesh.indices[ii + k] = vi + local[k];
@@ -132,7 +161,40 @@ constexpr CardMesh make_card(f32 cx, f32 cy, f32 size, f32 thickness = 0.001f)
 }
 } // namespace details
 
+// 常量
 inline constexpr auto BLOCK_VERT_DATA = details::make_block(0.5f, 0.5f, 0.5f, 1.0f);
 inline constexpr auto CARD_VERT_DATA = details::make_card(0.5f, 0.5f, 1.0f);
+inline constexpr f32 FOV = M_PI * 0.5f;
+inline constexpr auto BG_COLOR = 0x78A7FFFF;
+
+inline constexpr auto VS_PATH = "shaders/vs.bin";
+inline constexpr auto FS_PATH = "shaders/fs.bin";
+
+
+enum class WindowType : u8
+{
+    WAYLAND,
+    X11,
+    WIN32,
+    COCOA, // macos
+
+    OTHER,
+};
+
+struct PlatformData
+{
+    WindowType type{ WindowType::OTHER };
+    void* native_window_handle{};
+    void* native_display_type{};
+};
+
+struct Init
+{
+    rg* r{};
+    PlatformData pd{};
+    u32 width{};
+    u32 height{};
+};
+
 
 } // namespace ss::defs::render

@@ -1,9 +1,13 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+//
+// engine/src/game/world.hpp
+// Copyright (C) 2025-2026 ss
+//
+
 #pragma once
 #include <array>
 
-#include "defs/game/block.hpp"
-#include "defs/game/coord.hpp"
-#include "defs/game/render_data.hpp"
+#include "defs/game/game.hpp"
 
 namespace ss::game
 {

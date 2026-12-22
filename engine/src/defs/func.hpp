@@ -31,8 +31,8 @@ constexpr auto rc(From value) noexcept -> To
 } // namespace ss
 namespace ss::debug
 {
-inline void break_point(cstr msg = nullptr)
+inline void break_point(const std::string& msg)
 {
-    assert(!"debug_break_point!" && msg);
+    assert(!"debug_break_point!" && msg.c_str());
 }
 } // namespace ss::debug

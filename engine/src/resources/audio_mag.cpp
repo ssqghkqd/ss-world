@@ -4,15 +4,16 @@
 // Copyright (C) 2025-2026 ss
 //
 
-#include "audio_mag.hpp"
+#include "resources/audio_mag.hpp"
+
+#include <miniaudio/extras/decoders/libopus/miniaudio_libopus.h>
+#include <miniaudio/extras/decoders/libvorbis/miniaudio_libvorbis.h>
 
 #include "defs/error.hpp"
 #include "defs/func.hpp"
 #include "defs/log.hpp"
-#include "utils/file_utils.hpp"
 
-#include <miniaudio/extras/decoders/libopus/miniaudio_libopus.h>
-#include <miniaudio/extras/decoders/libvorbis/miniaudio_libvorbis.h>
+#include "utils/file_utils.hpp"
 
 namespace ss::res
 {
@@ -33,8 +34,7 @@ eperr<void> AudioMag::init()
     custom_backends_[0] = ma_decoding_backend_libopus;
     custom_backends_[1] = ma_decoding_backend_libvorbis;
 
-    // 1. 配 resource manager
-    ma_resource_manager_config rm_config = ma_resource_manager_config_init();
+    auto rm_config = ma_resource_manager_config_init();
     rm_config.ppCustomDecodingBackendVTables = custom_backends_.data();
     rm_config.customDecodingBackendCount = custom_backends_.size();
     rm_config.pCustomDecodingBackendUserData = nullptr;
@@ -78,9 +78,7 @@ eperr<SoundHandle> AudioMag::load_sound(const std::string& path)
     if (result != MA_SUCCESS)
     {
         free(template_sound);
-        auto e = std::format("加载{} ,失败: {}", path, ma_result_description(result));
-        LG_CRI(e);
-        RET_ERR(e);
+        RET_ERR(std::format("加载{} ,失败: {}", path, ma_result_description(result)));
     }
 
     const auto idx = sounds_.size();
@@ -89,7 +87,7 @@ eperr<SoundHandle> AudioMag::load_sound(const std::string& path)
     return idx;
 }
 
-void AudioMag::play_sound(SoundHandle h, f32 volume) noexcept
+eperr<void> AudioMag::play_sound(SoundHandle h, f32 volume) noexcept
 {
     /*
      * 【内存管理经验】（亲身经历都是）
@@ -103,7 +101,7 @@ void AudioMag::play_sound(SoundHandle h, f32 volume) noexcept
      * 首先ma就是一个c库他的示例就是这样做的 并且malloc的开销是最小的
      * 另外提一句activesounds是一个链表 由清理函数定期清理管理
      */
-    // 可以用对象池 这里malloc可能内存碎片 但目前性能好不用
+    // 可以用对象池 这里malloc可能内存碎片 但目前性能够用
     auto* const sound = rc<ma_sound*>(malloc(sizeof(ma_sound)));
 
     assert(sound != nullptr && "内存不足");
@@ -113,14 +111,7 @@ void AudioMag::play_sound(SoundHandle h, f32 volume) noexcept
 
     if (result != MA_SUCCESS)
     {
-        {
-            free(sound);
-            const std::string e
-                = std::format("播放失败 handle:{}: {}", h, ma_result_description(result));
-            LG_ERROR(e);
-            debug::break_point();
-            return;
-        }
+        goto cleanup_and_error;
     }
 
     ma_sound_set_volume(sound, volume * sfx_volume_ * master_volume_);
@@ -128,16 +119,15 @@ void AudioMag::play_sound(SoundHandle h, f32 volume) noexcept
     result = ma_sound_start(sound);
     if (result != MA_SUCCESS)
     {
-        {
-            free(sound);
-            const std::string e
-                = std::format("播放失败 handle:{}: {}", h, ma_result_description(result));
-            LG_ERROR(e);
-            debug::break_point();
-            return;
-        }
+        goto cleanup_and_error;
     }
     active_sounds_.push_back(sound);
+
+    return {};
+
+cleanup_and_error:
+    free(sound);
+    RET_ERR(std::format("播放失败 handle:{}: {}", h, ma_result_description(result)));
 }
 
 void AudioMag::clean_sound()

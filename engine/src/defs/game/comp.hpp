@@ -1,6 +1,23 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+//
+// engine/src/defs/game/comp.hpp
+// Copyright (C) 2025-2026 ss
+//
+
 #pragma once
+
 namespace ss::defs::game::comp
 {
+struct PlayerTag
+{
+};
+
+struct BlockTag
+{
+};
+struct EntityTag
+{
+};
 
 struct Transform
 {
