@@ -1,3 +1,4 @@
+#include "defs/error.hpp"
 #include "render/texture_mag.hpp"
 #include "utils/file_utils.hpp"
 #include <bgfx/bgfx.h>
@@ -8,7 +9,7 @@
 
 namespace ss::render
 {
-eperr<TextureHandle> TextureMag::load_texture(const std::string& path)
+static eperr<bgfx::TextureHandle> load_texture(const std::string& path)
 {
     const auto tex = TRY(utils::file_utils::read_file_to_bytes(path));
     bx::DefaultAllocator alloc{};
@@ -32,29 +33,27 @@ eperr<TextureHandle> TextureMag::load_texture(const std::string& path)
 
     bimg::imageFree(img);
 
-    const auto idx = texs_.size();
-    texs_.push_back(texh);
-    return idx;
+
+    return texh;
 }
 
-auto TextureMag::get_texture(TextureHandle h) -> bgfx::TextureHandle
+auto TextureMag::load_block_texture(defs::game::BlockType id, const std::string& path)
+    -> eperr<bgfx::TextureHandle>
 {
-    return texs_[h];
-}
+    const auto h = TRY(load_texture(path));
+    texs_.emplace(id, h);
 
-void TextureMag::bind_block_texture(defs::game::BlockType id, TextureHandle h)
-{
-    hash_.emplace(id, h);
+    return h;
 }
 
 auto TextureMag::get_block_texture(defs::game::BlockType id) -> bgfx::TextureHandle
 {
-    return texs_[hash_[id]];
+    return texs_[id];
 }
 
 void TextureMag::shutdown()
 {
-    for (const auto texh : texs_)
+    for (const auto [_, texh] : texs_)
     {
         bgfx::destroy(texh);
     }

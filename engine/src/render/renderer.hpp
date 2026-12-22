@@ -34,8 +34,6 @@ class Renderer
     MeshHandle block_mesh_{};
     MeshHandle card_mesh_{};
 
-    TextureHandle picture_{};
-
     bgfx::ProgramHandle program_{};
 
     bgfx::UniformHandle sampler{};
@@ -63,7 +61,7 @@ class Renderer
     eperr<void> init(rg& r, const defs::cfg::Render& cfg);
 
     void start_frame();
-    void render_frame(rg& r, const defs::game::RenderData& data, f32 t);
+    void render_frame(rg& r, const defs::game::RenderData& data);
     void end_frame();
 
     void shutdown();
@@ -74,8 +72,6 @@ class Renderer
     void render_block(ivec3 pos, defs::game::BlockType id);
 
     void render_blocks(const defs::game::RenderData& data);
-
-    void render_pic(f32 t);
 
     void set_viewrect_and_proj();
 

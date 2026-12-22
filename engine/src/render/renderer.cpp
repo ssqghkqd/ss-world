@@ -27,6 +27,7 @@
 #include "defs/game/block.hpp"
 #include "defs/game/coord.hpp"
 
+#include "defs/render/const.hpp"
 #include "defs/render/shape.hpp"
 
 #include "defs/render/vertex.hpp"
@@ -116,7 +117,6 @@ eperr<void> Renderer::init(rg& r, const defs::cfg::Render& cfg)
 
     program_ = TRY(load_program(cfg));
 
-    picture_ = TRY(tex_mag_->load_texture("textures/picture.png"));
     TRY(bind_blocks_texture());
 
     sampler = bgfx::createUniform("s_tex", bgfx::UniformType::Sampler);
@@ -133,7 +133,7 @@ void Renderer::start_frame()
 {
 }
 
-void Renderer::render_frame(rg& r, const defs::game::RenderData& data, f32 t)
+void Renderer::render_frame(rg& r, const defs::game::RenderData& data)
 {
     cam_->camera_follow_player(r);
 
@@ -150,7 +150,6 @@ void Renderer::render_frame(rg& r, const defs::game::RenderData& data, f32 t)
     bgfx::setViewClear(0, BGFX_CLEAR_COLOR | BGFX_CLEAR_DEPTH, bg, 1.0f, 0);
 
     render_blocks(data);
-    render_pic(t);
     bgfx::touch(0);
 }
 
@@ -166,32 +165,6 @@ void Renderer::handle_window_resized(const defs::events::WindowResized& e)
 
     rebuild_swapchain();
     set_viewrect_and_proj();
-}
-
-void Renderer::render_pic(f32 t)
-{
-    constexpr f32 w = M_PI * 0.5f; // 角速度
-    constexpr f32 radius = 10.0f;
-
-    const auto& mesh = mesh_mag_->get_mesh(card_mesh_);
-    const auto& tex = tex_mag_->get_texture(picture_);
-
-    mat4 model = mat4(1.0f);
-    model = glm::translate(mat4(1.0f), { 0.0f, 0.0f, 10.0f });
-    model = glm::rotate(model, glm::radians(-90.0f), { 1.0f, 0.0f, 0.0f });
-
-    model = glm::translate(model, { radius * sin(w * t), 0.0f, radius * cos(w * t) });
-    model = glm::rotate(model, w * t, { 0.0f, 1.0f, 0.0f });
-
-    model = glm::scale(model, 5.0f * vec3{ 1.0f, 1.0f, 1.0f });
-
-    bgfx::setTransform(glm::value_ptr(model));
-    bgfx::setVertexBuffer(0, mesh.vb);
-    bgfx::setIndexBuffer(mesh.ib);
-    bgfx::setTexture(0, sampler, tex);
-    bgfx::setState(state_);
-
-    bgfx::submit(0, program_);
 }
 
 void Renderer::render_block(ivec3 pos, defs::game::BlockType id)
@@ -222,7 +195,7 @@ void Renderer::set_viewrect_and_proj()
 {
     bgfx::setViewRect(0, 0, 0, width_, height_);
     const f32 aspect = sc<f32>(width_) / sc<f32>(height_);
-    proj_ = utils::maths::perspective(M_PI * 0.5f, aspect, 0.1f, 100.0f);
+    proj_ = utils::maths::perspective(defs::render::FOV, aspect, 0.1f, 100.0f);
 }
 
 void Renderer::rebuild_swapchain()
@@ -237,8 +210,7 @@ eperr<void> Renderer::bind_blocks_texture()
     std::array textures{ "null", "textures/stone.png", "textures/grass_block.png" };
     for (size_t id = 1; id < sc<size_t>(defs::game::BlockType::COUNT); ++id)
     {
-        const auto h = TRY(tex_mag_->load_texture(textures[id]));
-        tex_mag_->bind_block_texture(sc<defs::game::BlockType>(id), h);
+        TRY(tex_mag_->load_block_texture(sc<defs::game::BlockType>(id), textures[id]));
     }
 
     return {};

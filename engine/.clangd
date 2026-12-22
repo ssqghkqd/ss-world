@@ -21,7 +21,8 @@ Diagnostics:
       'cppcoreguidelines-pro-bounds-array-to-pointer-decay',
       'cppcoreguidelines-pro-bounds-pointer-arithmetic',
       'readability-implicit-bool-conversion',
-      'cppcoreguidelines-pro-bounds-avoid-unchecked-container-access'
+      'cppcoreguidelines-pro-bounds-avoid-unchecked-container-access',
+      'misc-use-anonymous-namespace'
     ]
 
 

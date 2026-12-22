@@ -13,7 +13,6 @@
 #include "core/init.hpp"
 #include "core/window.hpp"
 
-#include "game/player_sys.hpp"
 #include "game/world.hpp"
 #include "render/renderer.hpp"
 
@@ -58,7 +57,7 @@ void App::mainloop()
 
         world.update(r_, sc<f32>(clock.dt()));
 
-        render.render_frame(r_, world.get_render_data(), sc<f32>(clock.t()));
+        render.render_frame(r_, world.get_render_data());
 
         render.end_frame();
     }

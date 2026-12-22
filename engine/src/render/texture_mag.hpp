@@ -1,19 +1,15 @@
 #pragma once
 
 #include "defs/game/block.hpp"
-#include "defs/type.hpp"
+
 #include <bgfx/bgfx.h>
 #include <unordered_map>
-#include <vector>
 namespace ss::render
 {
-using TextureHandle = size_t;
 class TextureMag
 {
   private:
-    std::vector<bgfx::TextureHandle> texs_{};
-
-    std::unordered_map<defs::game::BlockType, TextureHandle> hash_{};
+    std::unordered_map<defs::game::BlockType, bgfx::TextureHandle> texs_{};
 
   public:
     TextureMag() = default;
@@ -25,14 +21,8 @@ class TextureMag
 
     void shutdown();
 
-    /*
-        接受原始字节流png等等
-    */
-    auto load_texture(const std::string& path) -> eperr<TextureHandle>;
-
-    auto get_texture(TextureHandle h) -> bgfx::TextureHandle;
-
-    void bind_block_texture(defs::game::BlockType id, TextureHandle h);
+    auto load_block_texture(defs::game::BlockType id, const std::string& path)
+        -> eperr<bgfx::TextureHandle>;
 
     auto get_block_texture(defs::game::BlockType id) -> bgfx::TextureHandle;
 
